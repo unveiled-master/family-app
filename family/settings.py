@@ -115,6 +115,9 @@ PASSWORD_HASHERS = [
 ]
 
 PBKDF2_ITERATIONS = 260000  # Match what PythonAnywhere uses
+CSRF_TRUSTED_ORIGINS = [
+    "https://web-production-5a93.up.railway.app/"
+]
 
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'

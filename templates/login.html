@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Login</title>
+
+  <script src = '{% static "js/toggle_modes.js" %}'></script>
+
+  <style>
+    :root{
+      --glass-bg: rgba(255,255,255,0.18);
+      --glass-border: rgba(255,255,255,0.25);
+      --primary: #bbc508;
+      --text-light: #ffffff;
+      --text-muted: rgba(255,255,255,0.7);
+      --shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+
+    .dark{
+      --glass-bg: rgba(20, 20, 20, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --primary: #c7d100;
+      --text-light: #f5f5f5;
+      --text-muted: rgba(255, 255, 255, 0.6);
+      --shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    body.dark{
+      background: url('../static/images/d.jpg') no-repeat center/cover;
+    }
+
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body{
+      font-family: system-ui, monospace;
+      min-height: 100vh;
+      background: url('../static/images/a.jpg') no-repeat center/cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+    }
+
+    .form-wrapper{
+      width: 100%;
+      padding: 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .form-container{
+      width: min(100%, 360px);
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .login-header{
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .login-header h2{
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+    }
+
+    .login-header p{
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .form{
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    input{
+      padding: 0.6rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: transparent;
+      color: white;
+      outline: none;
+    }
+
+    input::placeholder{
+      color: var(--text-muted);
+    }
+
+    input:focus{
+      border-color: var(--primary);
+      background: rgba(255,255,255,0.05);
+    }
+
+    .form button{
+      margin-top: 0.75rem;
+      padding: 0.6rem;
+      border: none;
+      border-radius: 25px;
+      background: var(--primary);
+      color: #0b0b0b;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .form button:hover{
+      transform: translateY(-1px);
+      opacity: 0.9;
+    }
+
+    .form-footer{
+      margin-top: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+    }
+
+    .form-footer a{
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .form-footer a:hover{
+      color: white;
+      text-decoration: underline;
+    }
+
+    .divider{
+      text-align: center;
+      margin: 1rem 0 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .options{
+      display: flex;
+      justify-content: space-evenly;
+    }
+
+    .option{
+      position: relative;
+      padding: .5rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+    }
+
+    /* Google */
+    .option.google{
+      background: #ffffff;
+    }
+
+    /* Facebook */
+    .option.facebook{
+      background: #1877f2;
+    }
+
+    /* Ripple */
+    .option::after{
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+      transform: scale(0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .option.ripple::after{
+      animation: ripple 0.6s ease-out;
+    }
+
+    @keyframes ripple{
+      0%{
+        transform: scale(0);
+        opacity: 0.6;
+      }
+      100%{
+        transform: scale(15);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 400px){
+      .form-container{
+        padding: 1.25rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="form-wrapper">
+    <div class="form-container">
+      <div class="login-header">
+        <h2>LOGIN</h2>
+        <p>Access your account</p>
+      </div>
+
+      <form method="post" class="form">
+        {% csrf_token %}
+
+        <!-- DO NOT CHANGE NAMES -->
+        <input type="text" name="id" placeholder="Member ID" />
+        <input type="text" name="email" placeholder="Email" />
+        <input type="password" name="password" placeholder="Password" />
+
+        <button type="submit">Login</button>
+
+        <div class="form-footer">
+          <a href="#">Forgot password?</a>
+        </div>
+
+        <div class="divider">OR</div>
+
+        <div class="options">
+        <!-- Google -->
+        <div class="option google">
+          <svg viewBox="0 0 48 48" width="22" height="22">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.02 1.53 7.4 2.8l5.4-5.4C33.48 3.68 29.12 1.5 24 1.5 14.82 1.5 6.91 6.98 3.2 14.94l6.64 5.15C11.39 14.03 17.19 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.1 24.5c0-1.54-.14-3.02-.4-4.45H24v8.42h12.5c-.54 2.9-2.18 5.36-4.63 7.02l7.1 5.5c4.15-3.83 6.13-9.48 6.13-16.49z"/>
+            <path fill="#FBBC05" d="M9.84 28.09c-.48-1.45-.75-2.99-.75-4.59s.27-3.14.75-4.59l-6.64-5.15C1.87 16.86 1 20.34 1 23.5s.87 6.64 2.2 9.74l6.64-5.15z"/>
+            <path fill="#34A853" d="M24 46.5c6.12 0 11.27-2.02 15.02-5.5l-7.1-5.5c-1.97 1.32-4.5 2.1-7.92 2.1-6.81 0-12.61-4.53-14.16-10.59l-6.64 5.15C6.91 40.02 14.82 46.5 24 46.5z"/>
+          </svg>
+        </div>
+
+        <!-- Facebook -->
+        <div class="option facebook">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="white">
+            <path d="M22.675 0h-21.35C.597 0 0 .597 0 1.326v21.348C0 23.403.597 24 1.326 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.894-4.788 4.66-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.796.715-1.796 1.763v2.312h3.587l-.467 3.622h-3.12V24h6.116C23.403 24 24 23.403 24 22.674V1.326C24 .597 23.403 0 22.675 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      </form>
+    </div>
+  </div>
+  <style>
+      .alert{
+          position: fixed;
+          top: 5%;
+          left: -1000px;
+          background: red;
+          color: whitesmoke;
+          padding: 0.75rem 1rem;
+          border-radius: 2.5px;
+          transition: left 1s linear;
+      }
+
+      .alert.shown{
+          left: 17%;
+      }
+  </style>
+  <div class='alert'>
+
+  </div>
+
+  <script>
+    let message = '{{alert.message|escapejs}}'
+    console.error(message)
+
+    let div = document.querySelector('.alert')
+    div.textContent = message
+    document.body.appendChild(div)
+    setTimeout(() => {div.classList.add('shown')}, 400)
+    setTimeout(() => {div.classList.remove('shown')}, 2000)
+  </script>
+  <script>
+
+    document.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.remove('ripple')
+        void btn.offsetWidth
+        btn.classList.add('ripple')
+      })
+    })
+  </script>
+</body>
+</html>

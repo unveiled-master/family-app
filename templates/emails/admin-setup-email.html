@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Request Recieved</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body style="margin:0; padding:0; background-color:#f1f5f9; font-family:Arial, Helvetica, sans-serif;">
+
+  <table width="100%" cellpadding="0" cellspacing="0" style="padding:20px;">
+    <tr>
+      <td align="center">
+
+        <!-- Main container -->
+        <table width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background:#ffffff; border-radius:10px; overflow:hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:#0f172a; padding:24px; text-align:center;">
+              <h1 style="color:#ffffff; margin:0; font-size:22px;">
+                {{ family.name }}
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:32px; color:#334155; font-size:15px; line-height:1.6;">
+
+              <p style="margin-top:0;">
+                Hi,
+              </p>
+
+              <p>
+                Your family has been created successfully, kindly click on <a href="{{set_up}}">Admin Sign Up</a> to set up your admin profile for your admin account.
+              </p>
+
+              <p>
+                If you did not request this account, you can safely ignore this email.
+              </p>
+
+              <p style="margin-bottom:0;">
+                Regards,<br>
+                <strong>{{ family.name }}</strong>
+              </p>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f8fafc; padding:18px; text-align:center; font-size:12px; color:#64748b;">
+              © {{ family.name }} — All rights reserved.
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

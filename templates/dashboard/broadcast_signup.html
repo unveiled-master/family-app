@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- [Favicon] icon -->
+    <link rel="icon" href="" type="image/x-icon" />
+    <!-- [Google Font : Public Sans] icon -->
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <!-- [phosphor Icons] https://phosphoricons.com/ -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/phosphor/duotone/style.css" />
+    <!-- [Tabler Icons] https://tablericons.com -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/tabler-icons.min.css" />
+    <!-- [Feather Icons] https://feathericons.com -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/feather.css" />
+    <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/fontawesome.css" />
+    <!-- [Material Icons] https://fonts.google.com/icons -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/material.css" />
+    <!-- [Template CSS Files] -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style.css" id="main-style-link" />
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style-preset.css" />
+    <link rel="stylesheet" href="{% static 'assets/css/dataTables.min.css' %}">
+  </head>
+  <body>
+    {% include 'components/nav.html' %}
+    <style>
+      .container{
+        min-height: 85vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-flow: row wrap;
+        gap: 1rem;
+      }
+
+      .make-shift-form, 
+      form{
+        padding: 1rem;
+        box-shadow: 3px 2px 30px #ffffff30, -3px -2px 30px #1d1d1d2d
+      }
+
+      .make-shift-form{
+        width: max(20%, 250px);
+        height: max(15vh, 100px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .make-shift-form button{
+        border: none;
+        width: 60%;
+        padding: 0.5rem;
+        border-radius: 10px;
+        background: #30f5b0ff;
+        color: #ebf2fbff;
+        transition: all 0.3s;
+      }
+
+      .make-shift-form button:hover{
+        scale: 1.05;
+      }
+
+      input{
+        padding: 12px 10px;
+
+      }
+
+      #form{
+        width: max(30%, 250px);
+        height: max(50vh, 100px);
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: space-between;
+      }
+
+      #form .emails{
+        width: 100%;
+      }
+
+      #form input{
+        width: 80%;
+      }
+      
+      #form .template{
+        display: flex;
+        width: 100%;
+      }
+
+      .template div.svg{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 20%;
+      }
+
+      .field {
+        position: relative;
+      }
+
+
+      .field input {
+        width: 100%;
+        transition: all 0.2s linear;
+      }
+
+      .field .email-label {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        transition: 0.2s ease;
+        pointer-events: none;
+        background: white;
+        padding: 0.1rem
+      }
+
+      .email:focus, 
+      .email:valid{
+        border: 2px solid cyan;
+        
+      } 
+      
+      .email:focus ~ .email-label, 
+      .email:valid ~ .email-label{
+        top: 0;
+        font-size: 0.5rem;
+      } 
+
+
+      .hidden{
+        display: none;
+      }
+      
+
+    </style>
+    <div class="pc-container">
+      <div class="pc-content">
+        <div class="hidden">
+          <div class="template">
+            <input type="email" name='email' >
+            <div class="svg">
+              <svg xmlns="http://www.w3.org/2000/svg" height='25px' viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="container">
+          <div class="add-email make-shift-form card">
+            <div class="field">
+              <input type="email" name='email' class='email' required>
+              <label for="" class='email-label'>Email</label>
+            </div>
+            <button type='button' class='my-btn'>Add Email</button>
+          </div>
+
+          <form id='form' action="" method='post' class="card">
+            {% csrf_token %}
+            <div class="emails"></div>
+            <button type="submit">Send</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+    <script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
+    <script src="{% get_static_prefix %}assets/js/script.js"></script>
+    <script src="{% get_static_prefix %}assets/js/theme.js"></script>
+    <script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
+
+    <script>
+      let add_email_form = document.querySelector('.add-email')
+      let actual_form = document.querySelector('#form')
+      add_email_form.querySelector('.my-btn').addEventListener('click', e => {
+        let value = add_email_form.querySelector('[name="email"]')
+        let clone = document.querySelector('.template').cloneNode(true)
+        clone.querySelector('[name="email"]').value=value.value
+        clone.querySelector('[name="email"]').readOnly = true
+        form.querySelector('.emails').prepend(clone)
+        value.value=''
+      })
+    </script>
+      
+    <script>
+      layout_change('light');
+    </script>
+      
+    <script>
+      layout_sidebar_change('light');
+    </script>
+      
+    <script>
+      change_box_container('false');
+    </script>
+    
+    <script>
+      layout_caption_change('true');
+    </script>
+      
+    <script>
+      layout_rtl_change('false');
+    </script>
+    
+    <script>
+      preset_change('preset-1');
+    </script>
+    
+    <script src="{% static 'assets/js/jQuery.js' %}"></script>
+    <script src="{% static 'assets/js/dataTables.js' %}"></script>
+  </body>
+</html>

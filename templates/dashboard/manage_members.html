@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- [Favicon] icon -->
+  <link rel="icon" href="" type="image/x-icon" />
+  <!-- [Google Font : Public Sans] icon -->
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <!-- [phosphor Icons] https://phosphoricons.com/ -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/phosphor/duotone/style.css" />
+  <!-- [Tabler Icons] https://tablericons.com -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/tabler-icons.min.css" />
+  <!-- [Feather Icons] https://feathericons.com -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/feather.css" />
+  <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/fontawesome.css" />
+  <!-- [Material Icons] https://fonts.google.com/icons -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/material.css" />
+  <!-- [Template CSS Files] -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style.css" id="main-style-link" />
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style-preset.css" />
+  <link rel="stylesheet" href="{% static 'assets/css/dataTables.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  {% include 'components/nav.html' %}
+  <style>
+    td .status{
+      padding: 0.5rem;
+      text-align: center;
+      border-radius: 5px;
+    }
+
+    td .active{
+      background: #1ff4a962;
+      color: #10ff10ff;
+    }
+
+    td .inactive{
+      background: #f41f1f62;
+      color: #ff1010ff;
+    }
+
+    td .app-state{
+      padding: 0.5rem;
+      text-align: center;
+      border-radius: 5px;
+    }
+
+    td .approved{
+      background: #1ff4a962;
+      color: #10ff10ff;
+    }
+
+    td .rejected{
+      background: #f41f1f62;
+      color: #ff1010ff;
+    }
+    td .pending{
+      background: #f4bb1f62;
+      color: #ffa710ff;
+    }
+
+
+  </style>
+  <div class="pc-container">
+    <div class="pc-content">
+      <div class="page-header">
+        <h2>Manage Members</h2>
+        <a href="{% url 'create_member' %}" class="btn btn-primary">
+          + Add Member
+        </a>
+      </div>
+
+      <div class="table-wrapper">
+        <div class="table-container">
+          <table id="membersTable" class="table-content">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Member</th>
+                <th>Member ID</th>
+                <th>Name</th>
+                <th>Subtree</th>
+                <th>Email</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Active Status</th>
+                <th>Approved</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {% for member in members %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><img src="{{member.picture.url}}" class='clickable user-profile' data-mid = {{member.member_id}} alt=""></td>
+                <td class='no-whitespace'>{{ member.member_id }}</td>
+                <td class='no-whitespace'><a href="{% url 'member_detail' member.member_id %}">{{ member.name }}</a></td>
+                <td>{{ member.subtree.name|default:family.name }}</td>
+                <td>{{ member.email }}</td>
+                <td>{{ member.gender }}</td>
+                <td>{{ member.phone_number }}</td>
+                <td>
+                  <span class="status {{ member.is_active|yesno:'active,inactive' }}">
+                    {{ member.is_active|yesno:'Active,Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  
+                  {% if member.is_accepted %}
+                    <span class="app-state approved">Approved</span>
+                    {% else %}
+                    {% if member.is_rejected %}
+                      <span class= "app-state rejected">Rejected</span>
+                    {% endif %}
+                      <span class="app-state pending">Pending</span>
+                  {% endif %}
+                    
+                </td>
+                <td class="actions">
+                  <a data-id="{{ member.member_id }}"  data-link-type = 'view' class="action btn-view" href="{% url 'member_detail' member.member_id %}">View</a>
+                  <a  data-id="{{ member.member_id }}"  data-link-type = 'edit' class="action btn-edit" href="">Edit</a>
+                  <a  data-id="{{ member.member_id }}"  data-link-type = 'set-perms' class="action btn-permissions" href="">Permissions</a>
+                  <form action="" id = 'set-pass-form' class='action-form' data-member-id = '{{member.member_id}}'  data-id="{{ member.id }}" data-member-link="{{ member.link }}">{% csrf_token %}<button data-link-type = 'set-password' class=" btn-email set-password">Set Password</button></form>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7">No members found</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <style>
+    /* ================= ACTION CELL ================= */
+
+td.actions {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .4rem .6rem;
+  white-space: nowrap;     /* prevent wrapping */
+}
+
+/* ================= BASE ACTION STYLE ================= */
+td.actions .action,
+td.actions .action-form button {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: .35rem .75rem;
+  border-radius: .55rem;
+  font-size: .8rem;
+  font-weight: 500;
+  cursor: pointer;
+
+  background: #f1f5f9;
+  color: #0f172a;
+
+  transition:
+    background .2s ease,
+    color .2s ease,
+    transform .1s ease;
+}
+
+/* ================= LINKS RESET ================= */
+td.actions a {
+  text-decoration: none;
+}
+
+/* ================= HOVER / ACTIVE ================= */
+td.actions .action:hover,
+td.actions .action-form button:hover {
+  background: #e2e8f0;
+}
+
+td.actions .action:active,
+td.actions .action-form button:active {
+  transform: scale(.95);
+}
+
+/* ================= BUTTON VARIANTS ================= */
+.btn-view {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+.btn-view:hover {
+  background: #bae6fd;
+}
+
+.btn-edit {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.btn-edit:hover {
+  background: #fde68a;
+}
+
+.btn-permissions {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.btn-permissions:hover {
+  background: #ddd6fe;
+}
+
+.set-password {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.set-password:hover {
+  background: #fecaca;
+}
+
+/* ================= FORM RESET ================= */
+td.actions .action-form {
+  margin: 0;
+}
+
+/* ================= TABLE SAFETY ================= */
+td.actions .action,
+td.actions .action-form {
+  flex-shrink: 0;
+}
+
+/* ================= MOBILE TABLE ================= */
+@media (max-width: 600px) {
+  td.actions {
+    gap: .3rem;
+  }
+
+  td.actions .action,
+  td.actions .action-form button {
+    font-size: .75rem;
+    padding: .3rem .6rem;
+  }
+}
+
+  </style>
+  <style>
+    .hidden{display: none;}
+    .clickable{cursor: pointer;}
+
+    .no-whitespace{
+      white-space: nowrap;
+    }
+
+    td img{
+      width: max(20%, 70px);
+      object-fit: cover;
+      border-radius: 5px;
+    }
+  </style>
+
+  <div class="my-modal">
+
+  </div>
+  <style>
+    .permissions{
+      width: 60%;
+      height: 50%;
+      background: white;
+      padding: 1rem;
+      border-radius: 1rem;
+      display: flex;
+      flex-flow: column nowrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      position: relative;
+    }
+
+    form#permission{
+      display: flex;
+      flex-flow: row nowrap;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      height: 90%;
+      width:100%;
+      overflow: auto;
+    }
+
+    form#permission .scroll-btn{
+      position: absolute;
+      top: 50%;
+    }
+
+    form#permission .scroll-btn.left{right: 98%;}
+    form#permission .scroll-btn.right{left: 98%;}
+
+
+    form#permission fieldset{
+      display: flex;
+      flex: 0 0 100%;
+      flex-flow: column wrap;
+      scroll-snap-align: start;
+      max-height: 100%;
+      width:100%;
+    }
+  </style>
+
+  <div class="hidden">
+    
+    {% for member in members %}
+      <div class="permissions" data-id='{{member.member_id}}'>
+        <h2>Add Permissions</h2>
+        <form action="" id="permission">
+          
+          <button class="scroll-btn left" type="button"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M400-240 160-480l240-240 56 58-142 142h486v80H314l142 142-56 58Z"/></svg></button>
+          {% csrf_token %}
+          <input type="hidden" name="member_id" value='{{member.member_id}}'>
+          <fieldset>
+            <legend>Admin</legend>
+
+            <label>
+                <input class='perm' type="checkbox" name="is_admin"
+                      {% if member.permissions.is_admin %}checked{% endif %}>
+                Is Admin
+            </label><br>
+
+            <label>
+                <input class='perm' type="checkbox" name="can_use_admin_system"
+                      {% if member.permissions.can_use_admin_system %}checked{% endif %}>
+                Can Use Admin System
+            </label><br>
+
+            <label>
+                <input class='perm' type="checkbox" name="can_broadcast"
+                      {% if member.permissions.can_broadcast %}checked{% endif %}>
+                Can Broadcast
+            </label>
+          </fieldset>
+
+          <!-- MEMBERS -->
+          <fieldset>
+              <legend>Member Management</legend>
+
+              <label><input class='perm' type="checkbox" name="can_create_members"
+                  {% if member.permissions.can_create_members %}checked{% endif %}>
+                  Can Create Members</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_view_membership_requests"
+                  {% if member.permissions.can_view_membership_requests %}checked{% endif %}>
+                  Can View Membership Requests</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_approve_member_requests"
+                  {% if member.permissions.can_approve_member_requests %}checked{% endif %}>
+                  Can Approve Member Requests</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_edit_members"
+                  {% if member.permissions.can_edit_members %}checked{% endif %}>
+                  Can Edit Members</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_delete_members"
+                  {% if member.permissions.can_delete_members %}checked{% endif %}>
+                  Can Delete Members</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_set_permissions_for_members"
+                  {% if member.permissions.can_set_permissions_for_members %}checked{% endif %}>
+                  Can Set Permissions</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_view_member_details"
+                  {% if member.permissions.can_view_member_details %}checked{% endif %}>
+                  Can View Member Details</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_manage_members"
+                  {% if member.permissions.can_manage_members %}checked{% endif %}>
+                  Can Manage Members</label>
+          </fieldset>
+
+          <!-- SUBTREES -->
+          <fieldset>
+              <legend>Subtree Management</legend>
+
+              <label><input class='perm' type="checkbox" name="can_create_subtrees"
+                  {% if member.permissions.can_create_subtrees %}checked{% endif %}>
+                  Can Create Subtrees</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_manage_subtrees"
+                  {% if member.permissions.can_manage_subtrees %}checked{% endif %}>
+                  Can Manage Subtrees</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_edit_subtrees"
+                  {% if member.permissions.can_edit_subtrees %}checked{% endif %}>
+                  Can Edit Subtrees</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_view_subtrees"
+                  {% if member.permissions.can_view_subtrees %}checked{% endif %}>
+                  Can View Subtrees</label><br>
+
+              <label><input class='perm' type="checkbox" name="can_append_members_to_subtrees"
+                  {% if member.permissions.can_append_members_to_subtrees %}checked{% endif %}>
+                  Can Append Members to Subtrees</label>
+          </fieldset>
+
+          <!-- OTHER -->
+          <fieldset>
+              <legend>Other</legend>
+
+              <label><input class='perm' type="checkbox" name="can_activate_links"
+                  {% if member.permissions.can_activate_links %}checked{% endif %}>
+                  Can Activate Links</label>
+          </fieldset>
+          <button class="scroll-btn right" type="button"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="m560-240-56-58 142-142H160v-80h486L504-662l56-58 240 240-240 240Z"/></svg></button>
+        </form>
+        
+      </div>
+    {% endfor %}
+      
+  </div>
+
+  <style>
+    .scroll-btn{
+      border: none;
+      padding: 0.25rem 0.5rem;
+      border-radius: 3px;
+      font-weight: bold;
+      background: #04d38bff;
+      transition: scale 0.3s linear;
+    }
+
+    .scroll-btn:hover{
+      scale: 1.08;
+    }
+    .table-wrapper{overflow: hidden;}
+    .table-container{overflow: auto}
+    .my-modal{
+      display: flex;
+      position: fixed;
+      z-index: 2000;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      visibility: hidden;
+      justify-content: center;
+      transition: opacity 0.3s linear, visibility 0.3s linear;
+      top:0;
+    }
+
+    .my-modal.active{
+      visibility: visible;
+      opacity: 1;
+    }
+  </style>
+
+  <script>
+    let actions = Array.from(document.querySelectorAll('.action'))
+    let forms = document.querySelectorAll('.action-form')
+    let permissions =Array.from(document.querySelectorAll('.permissions'))
+    let modal = document.querySelector('.my-modal')
+
+    const display_permissions = (id) => {
+      let permission = permissions.find(p => p.getAttribute('data-id') === id)
+      modal.appendChild(permission)
+      console.log('hs')
+      modal.classList.add('active')
+      let form = permission.querySelector('#permission')
+      set_perms(form)
+      add_events(form)
+    }
+
+    const set_perms = (form) => {
+      let url = '/api/set-permissions'
+      let fields = form.querySelectorAll('.perm')
+      fields.forEach(field => {
+        field.addEventListener('input', async e => {
+          let formdata = new FormData(form)
+          let res = await fetch(url, {method:'post', body:formdata})
+          let data = await res.json()
+          console.log(data)
+        })
+      })
+    }
+
+    const add_events = (permission) => {
+      const container = permission;
+      const panels = [...container.querySelectorAll('fieldset')];
+      const btnLeft = container.querySelector('.scroll-btn.left');
+      const btnRight = container.querySelector('.scroll-btn.right');
+      
+      function getCurrentIndex(){
+        const scrollLeft = container.scrollLeft;
+        const width = container.clientWidth;
+        return Math.round(scrollLeft / width);
+      }
+
+      function updateButtons(){
+        const index = getCurrentIndex();
+        btnLeft.disabled = index === 0;
+        btnRight.disabled = index === panels.length - 1;
+      }
+
+      btnRight.addEventListener('click', () => {
+        const next = Math.min(getCurrentIndex() + 1, panels.length - 1);
+        panels[next].scrollIntoView({ behavior: 'smooth', inline: 'start' });
+      });
+
+      btnLeft.addEventListener('click', () => {
+        const prev = Math.max(getCurrentIndex() - 1, 0);
+        panels[prev].scrollIntoView({ behavior: 'smooth', inline: 'start' });
+      });
+
+      container.addEventListener('scroll', updateButtons);
+
+      updateButtons();
+    }
+    
+    forms.forEach(form => {
+      form.addEventListener('submit', async e => {
+        let id = form.getAttribute('data-id')
+        let member_id = form.getAttribute('data-member-id')
+        let member_link = form.getAttribute('data -member-link')
+        e.preventDefault()
+        
+        let form_data = new FormData(form)
+
+        let url = `/login-api/set-password/${member_id}`
+        let res = await fetch(url, {method:'POST', body:form_data})
+        let data = await res.json()
+
+        if(data.type.toLowerCase().includes('error')){
+          console.error('Error, ', data.message)
+          return
+        } 
+
+      })
+    })
+
+    actions.forEach(action => {
+      let member_id = action.getAttribute('data-id')
+      let link_type = action.getAttribute('data-link-type')
+      action.addEventListener( 'click', async e => {
+        e.preventDefault()
+        if(link_type.includes('perms')){
+          display_permissions(member_id)
+        }
+      })
+    })
+  </script>
+
+<script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
+<script src="{% get_static_prefix %}assets/js/script.js"></script>
+<script src="{% get_static_prefix %}assets/js/theme.js"></script>
+<script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
+
+<script src='{% static "assets/js/jQuery.js" %}'></script>
+<script src='{% static "assets/js/dataTables.js" %}'></script>
+<script src='{% static "js/main.js" %}'></script>
+<script>
+  
+  document.addEventListener('click', e => {
+    if(e.target.classList.contains('my-modal')){
+      modal.classList.remove('active')
+      modal.innerHTML = ''
+    }
+  })
+</script>
+<script>
+// DataTables
+$("#membersTable").DataTable({
+  pageLength: 10,
+  order: [[0, 'desc']],
+  responsive: true
+});
+</script>
+<script>
+  layout_change('light');
+</script>
+   
+<script>
+  layout_sidebar_change('light');
+</script>
+  
+<script>
+  change_box_container('false');
+</script>
+ 
+<script>
+  layout_caption_change('true');
+</script>
+   
+<script>
+  layout_rtl_change('false');
+</script>
+ 
+<script>
+  preset_change('preset-1');
+</script>
+</body>
+</html>

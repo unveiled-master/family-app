@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- [Favicon] icon -->
+    <link rel="icon" href="" type="image/x-icon" />
+    <!-- [Google Font : Public Sans] icon -->
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <!-- [phosphor Icons] https://phosphoricons.com/ -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/phosphor/duotone/style.css" />
+    <!-- [Tabler Icons] https://tablericons.com -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/tabler-icons.min.css" />
+    <!-- [Feather Icons] https://feathericons.com -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/feather.css" />
+    <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/fontawesome.css" />
+    <!-- [Material Icons] https://fonts.google.com/icons -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/material.css" />
+    <!-- [Template CSS Files] -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style.css" id="main-style-link" />
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style-preset.css" />
+    <link rel="stylesheet" href="{% static 'assets/css/dataTables.min.css' %}">
+  </head>
+  <body>
+    {% include 'components/nav.html' %}
+
+    <div class="pc-container">
+      <div class="pc-content">
+        <style>
+          :root {
+            --primary: #5c3d2e; /* Earth brown */
+            --accent: #4caf50;  /* Leaf green */
+            --bg: #f5f1ec;      /* Light background */
+          }
+
+          .pc-content{
+            height: 85vh;
+            display: grid;
+            place-content: center;
+          }
+
+          .family-form {
+            background: var(--bg);
+            padding: 2rem;
+            border-radius: 15px;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,.1);
+            font-family: "Segoe UI", sans-serif;
+          }
+
+          .family-form h3 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+          }
+
+          .field {
+            margin-bottom: 1.5rem;
+            position: relative;
+          }
+
+          .field label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-weight: 600;
+          }
+
+          .field select,
+          .field input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 2px solid #ccc;
+            outline: none;
+            font-size: 1rem;
+          }
+
+          .field select:focus,
+          .field input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 5px rgba(76, 175, 80, 0.5);
+          }
+
+          .autocomplete-items {
+            position: absolute;
+            border: 1px solid #ccc;
+            border-top: none;
+            z-index: 99;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #fff;
+            border-radius: 0 0 8px 8px;
+            max-height: 150px;
+            overflow-y: auto;
+          }
+
+          .autocomplete-items div {
+            padding: 10px;
+            cursor: pointer;
+          }
+
+          .autocomplete-items div:hover {
+            background-color: var(--accent);
+            color: #fff;
+          }
+
+          .submit-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+          }
+
+          .submit-btn:hover {
+            background: #388e3c;
+          }
+        </style>
+
+        <div class="family-form">
+          <h3>Set Relationship</h3>
+          <form method="POST" id='set_relationships_form' >
+            {% csrf_token %}
+            <div class="field">
+              <label for="name">Relationship</label>
+              <select id="relationship" name="name">
+                <option value="">Select relationship</option>
+                <option value="Grandparent">GrandParent</option>
+                <option value="Spouse">Spouse</option>
+                <option value="Parent">Parent</option>
+                <option value="Uncle">Uncle</option>
+                <option value="Aunt">Aunt</option>
+                <option value="Stepparent">Stepparent</option>
+                <option value="Sibling">Sibling</option>
+                <option value="Cousin">Cousin</option>
+                <option value="Child">Child</option>
+                <!-- Add more as needed -->
+              </select>
+            </div>
+
+            <div class="field autocomplete">
+              <label for="person">Person</label>
+              <input id="person" type="text" name="person" placeholder="Start typing name..." autocomplete="off">
+              <div id="person-list" class="autocomplete-items"></div>
+            </div>
+
+            <div class="content">
+
+            </div>
+
+            <div class='add_relationship' style ='width: 100%; justify-content: flex-end; align-items: center; display: flex; padding: 0.5rem;'>
+              <svg style ='border: 0.15px solid rgba(57, 57, 57, 0.16); box-shadow: 0px 0px 1.5px #f0fcfca4; background: #f0ffe26e; border-radius: 50%; padding: 0.25rem; cursor:pointer; transition: all 0.3s linear;' xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#020202ff"><path d="M440-120v-320H120v-80h320v-320h80v320h320v80H520v320h-80Z"/></svg>
+            </div>
+
+            <button type="submit" class="submit-btn hidden">Save Relationship</button>
+          </form>
+        </div>
+
+        <style>
+          .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid #d8e6d8;
+            max-height: 200px;
+            overflow: auto;
+          }
+
+          .content::-webkit-scrollbar{
+            width: 5px;
+          }
+          .content::-webkit-scrollbar-track{
+            background: #a1a1a1ff;
+          }
+          .content::-webkit-scrollbar-thumb{
+            background: #6b6b6bff;
+          }
+
+          .content::-webkit-scrollbar-thumb:hover{
+            opacity: 0.8;
+            cursor: pointer;
+          }
+
+          .selected-inputs {
+            background: linear-gradient(135deg, #f7fbf7, #eef6ee);
+            display: flex;
+            gap: 0.10rem;
+            padding: 0.15rem;
+            border: 1px solid #d8e6d8;
+            border-radius: 10px;
+          }
+
+          .readonly-input {
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: none;
+            background: linear-gradient(135deg, #4caf50, #2e7d32);
+            color: #ffffff;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            box-shadow: 0 6px 14px rgba(76, 175, 80, 0.35);
+            width: 50%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+          }
+
+          .readonly-input:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.45);
+            cursor: default;
+          }
+
+          .hidden{
+            display: none;
+          }
+
+          .clickable{
+            cursor: pointer;
+          }
+
+        </style>
+
+        <script>
+          let form = document.getElementById('set_relationships_form')
+          let content = form.querySelector('.content')
+          let add_relationship = document.querySelector('.add_relationship')
+          let sub_btn = document.querySelector('.submit-btn')
+          let index = 0
+          add_relationship.addEventListener('click', e => {
+            index++
+            let formdata = new FormData(form)
+          
+            let div = document.createElement('div')
+
+            let name = form.querySelector('[name="name"]')
+            let person = form.querySelector('[name="person"]')
+
+            if(!name.value || !person.value) return
+
+            let nameInput = document.createElement('input')
+            
+            nameInput.type = 'text'
+            nameInput.value = name.value
+            nameInput.name = name.name
+            nameInput.readOnly = true
+
+            nameInput.classList.add('readonly-input')
+
+            div.classList.add('selected-inputs')
+
+            div.appendChild(nameInput)
+
+            let personInput = document.createElement('input')
+            
+            personInput.type = 'text'
+            personInput.value = person.value
+            personInput.name = person.name
+            personInput.readOnly = true
+
+            personInput.classList.add('readonly-input')
+
+            div.classList.add('selected-inputs')
+
+            div.appendChild(personInput)
+
+            sub_btn.classList.remove('hidden')
+          
+            let del = document.createElementNS("http://www.w3.org/2000/svg", "svg")
+            del.classList.add('delete', 'clickable')
+            del.setAttribute('viewBox', '0 -960 960 960')
+            del.setAttribute('height', '24')
+            del.setAttribute('width', '24')
+
+            // create path element
+            let path = document.createElementNS("http://www.w3.org/2000/svg", "path")
+            path.setAttribute('d', "M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Z")
+
+            del.appendChild(path)
+
+            del.addEventListener('click', () => {
+              div.remove()
+              index--
+              if(index <= 0) {sub_btn.classList.add('hidden')}
+
+            })
+            div.appendChild(del)
+            
+            content.appendChild(div)
+
+            form.querySelector('[name="name"]').value = ''
+            form.querySelector('[name="person"]').value = ''
+
+            
+          })
+
+          const users = [
+            {% for member in members %}
+              "{{ member.name }}_{{member.member_id}}",
+            {% endfor %}
+          ];
+
+          const input = document.getElementById("person");
+          const list = document.getElementById("person-list");
+
+          input.addEventListener("input", function() {
+            const val = this.value.toLowerCase();
+            list.innerHTML = "";
+            if (!val) return false;
+            users.forEach(user => {
+              if (user.toLowerCase().includes(val)) {
+                const item = document.createElement("div");
+                item.innerText = user;
+                item.addEventListener("click", function() {
+                  input.value = user;
+                  list.innerHTML = "";
+                });
+                list.appendChild(item);
+              }
+            });
+          });
+
+          document.addEventListener("click", function(e){
+            if(e.target !== input){
+              list.innerHTML = "";
+            }
+          });
+        </script>
+
+
+      </div>
+    </div>
+
+    <script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
+    <script src="{% get_static_prefix %}assets/js/script.js"></script>
+    <script src="{% get_static_prefix %}assets/js/theme.js"></script>
+    <script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
+
+      
+    <script>
+      layout_change('light');
+    </script>
+      
+    <script>
+      layout_sidebar_change('light');
+    </script>
+      
+    <script>
+      change_box_container('false');
+    </script>
+    
+    <script>
+      layout_caption_change('true');
+    </script>
+      
+    <script>
+      layout_rtl_change('false');
+    </script>
+    
+    <script>
+      preset_change('preset-1');
+    </script>
+    
+    <script src="{% static 'assets/js/jQuery.js' %}"></script>
+    <script src="{% static 'assets/js/dataTables.js' %}"></script>
+  </body>
+</html>

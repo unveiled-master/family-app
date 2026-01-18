@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- [Favicon] icon -->
+  <link rel="icon" href="" type="image/x-icon" />
+  <!-- [Google Font : Public Sans] icon -->
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <!-- [phosphor Icons] https://phosphoricons.com/ -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/phosphor/duotone/style.css" />
+  <!-- [Tabler Icons] https://tablericons.com -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/tabler-icons.min.css" />
+  <!-- [Feather Icons] https://feathericons.com -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/feather.css" />
+  <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/fontawesome.css" />
+  <!-- [Material Icons] https://fonts.google.com/icons -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/material.css" />
+  <!-- [Template CSS Files] -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style.css" id="main-style-link" />
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style-preset.css" />
+</head>
+<body>
+  <style>
+    /* ===============================
+   GENERAL CONTAINER
+================================ */
+.add-employee-cont {
+  max-width: 1200px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  padding: 2.5rem;
+}
+
+/* ===============================
+   HEADINGS
+================================ */
+.add-employee-cont h2 {
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #1f2937;
+}
+
+.add-employee-cont h4 {
+  margin-top: 2.5rem;
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #374151;
+  border-left: 4px solid #2563eb;
+  padding-left: 0.75rem;
+}
+
+/* ===============================
+   FORM LABELS
+================================ */
+.add-employee-form .form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 0.35rem;
+}
+
+/* ===============================
+   INPUTS, SELECTS, TEXTAREAS
+================================ */
+.add-employee-form .form-control,
+.add-employee-form .form-select,
+.add-employee-form textarea {
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  background-color: #f9fafb;
+}
+
+.add-employee-form textarea {
+  resize: none;
+}
+
+/* Focus state */
+.add-employee-form .form-control:focus,
+.add-employee-form .form-select:focus,
+.add-employee-form textarea:focus {
+  border-color: #2563eb;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  outline: none;
+}
+
+/* ===============================
+   PREVIEW IMAGE
+================================ */
+.preview {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+  position: relative;
+}
+
+.preview-img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e5e7eb;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.preview-img:hover {
+  transform: scale(1.03);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Plus overlay */
+.add-display-picture {
+  position: absolute;
+  bottom: 6px;
+  right: calc(50% - 55px);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #2563eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 6px 12px rgba(37, 99, 235, 0.4);
+}
+
+/* ===============================
+   SECTION SPACING
+================================ */
+.add-employee-form .row {
+  margin-bottom: 1rem;
+}
+
+/* ===============================
+   BUTTON
+================================ */
+.btn-custom {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  font-weight: 600;
+  padding: 0.75rem 2.5rem;
+  border-radius: 999px;
+  border: none;
+  font-size: 0.95rem;
+  transition: all 0.25s ease;
+  box-shadow: 0 10px 20px rgba(37, 99, 235, 0.35);
+}
+
+.btn-custom:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45);
+}
+
+/* ===============================
+   EMPTY STATE LINKS
+================================ */
+.add-employee-cont h5 {
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.add-employee-cont h5 a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.add-employee-cont h5 a:hover {
+  text-decoration: underline;
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+@media (max-width: 768px) {
+  .add-employee-cont {
+    padding: 1.5rem;
+  }
+
+  .preview-img {
+    width: 100px;
+    height: 100px;
+  }
+}
+
+  </style>
+  {% include 'components/nav.html' %}
+  <div class="pc-container">
+    <div class="pc-content">
+      <div class="add-employee-cont container py-4">
+
+  <h2 class="text-center mb-4">Create New Member</h2>
+
+  <form class="add-employee-form" method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="preview">
+      <img src="{% static 'dashboard/assets/images/anon-display.jpg' %}"
+           class="clickable preview-img"
+           alt="">
+      <span id="plus" class="add-display-picture"></span>
+    </div>
+
+    <input
+      type="file"
+      class="hidden add-display-picture-input"
+      id="picture"
+      name="picture"
+      accept="image/*"
+      style='display:none;'
+    >
+
+    <!-- Personal Details -->
+    <h4>Personal Details</h4>
+    <div class="row g-3">
+
+      <div class="col-md-4">
+        <label class="form-label">First Name</label>
+        <input required type="text" name="first_name" class="form-control">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Other Names</label>
+        <input type="text" name="other_names" class="form-control">
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Last Name</label>
+        <input required type="text" name="last_name" class="form-control">
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Gender</label>
+        <select name="gender" class="form-select">
+          <option value="">--Select--</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">Date of Birth</label>
+        <input required type="date" name="date_of_birth" class="form-control">
+      </div>
+
+      <div class="col-6">
+        <label class="form-label">Address</label>
+        <textarea name="address" class="form-control" rows="2"></textarea>
+      </div>
+
+      <div class="col-md-4">
+        <label class="form-label">Marital Status</label>
+        <select name="marital_status" class="form-select">
+          <option value="">--Select--</option>
+          <option value="Single">Single</option>
+          <option value="Married">Married</option>
+          <option value="Divorced">Divorced</option>
+          <option value="Widowed">Widowed</option>
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <label class="form-label">SubTree</label>
+        <select name="subtree" class="form-select">
+          <option value="">--Select--</option>
+          
+          {% for subtree in subtrees %}
+          <option value="{{subtree.id}}">{{subtree.name}}</option>
+          {% endfor %}
+            
+        </select>
+      </div>
+
+    </div>
+
+    <!-- Education & Occupation -->
+    <h4>Education & Occupation</h4>
+    <div class="row g-3">
+
+      <div class="col-md-6">
+        <label class="form-label">Education</label>
+        <select class="form-select" name = 'education'>
+          <option value="">--Select--</option>
+          <option value="Primary">Primary</option>
+          <option value="Junior High School(B.E.C.E)">Junior High School(B.E.C.E)</option>
+          <option value="Senior High School(W.A.S.S.C.E)">Senior High School(W.A.S.S.C.E)</option>
+          <option value="Tertiary(H.N.D., Degree, Masters, etc.)">Tertiary(H.N.D., Degree, Masters, etc.)</option>
+        </select>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Occupation</label>
+        <input type="text" name="occupation" class="form-control">
+      </div>
+
+    </div>
+
+    <!-- Contact Info -->
+    <h4>Contact Info</h4>
+    <div class="row g-3">
+
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control">
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Phone Number</label>
+        <input type="tel" name="phone_number" class="form-control">
+      </div>
+
+    </div>
+
+    <div class="mt-4 text-center">
+      <button type="button" id="openPermissions" class="btn btn-outline">
+        Set Permissions
+      </button>
+    </div>
+
+    <!-- Actions -->
+    <div class="mt-4 text-center">
+      <button type="submit" class="btn btn-custom">
+        Create Member
+      </button>
+    </div>
+
+    <div class="hidden permissions"></div>
+  </form>
+
+</div>
+
+<div id="permissionsModal" class="perm-modal hidden">
+
+  <div class="perm-modal-backdrop"></div>
+
+  <div class="perm-modal-content">
+    <h4>Member Permissions</h4>
+
+    <label class="perm-option">
+      <input
+        class='permission'
+        type="checkbox"
+        name="can_use_admin_system"
+      >
+      <span>Can use admin system</span>
+    </label>
+
+    <div class="perm-actions">
+      <button type="button" id="closePermissions" class="btn btn-light">
+        Cancel
+      </button>
+      <button type="button" id="savePermissions" class="btn btn-custom">
+        Save
+      </button>
+    </div>
+  </div>
+
+</div>
+<style>
+  /* Permission Button */
+.btn-outline {
+  border: 1px dashed #4a5568;
+  background: transparent;
+  color: #2d3748;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-outline:hover {
+  background: #edf2f7;
+}
+
+/* Modal Wrapper */
+.perm-modal.hidden {
+  display: none;
+}
+
+.hidden{
+  display: none;
+}
+
+.perm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+/* Backdrop */
+.perm-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* Modal Box */
+.perm-modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 15vh auto;
+  background: #fff;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.2);
+}
+
+/* Permission Option */
+.perm-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 15px;
+}
+
+/* Actions */
+.perm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  const modal = document.getElementById("permissionsModal");
+  const openBtn = document.getElementById("openPermissions");
+  const closeBtn = document.getElementById("closePermissions");
+  const saveBtn = document.getElementById("savePermissions");
+  let form = document.querySelector('.add-employee-form')
+  openBtn.addEventListener("click", () => {
+    modal.classList.remove("hidden");
+  });
+
+  closeBtn.addEventListener("click", () => {
+    modal.classList.add("hidden");
+  });
+
+  saveBtn.addEventListener("click", () => {
+    let ps = modal.querySelectorAll('.permission')
+    let fs = form.querySelectorAll('.permission')
+
+    ps.forEach(p => {
+      
+      let is_found = Array.from(fs).find(f => {return f.name === p.name})
+      if(is_found){
+        is_found.remove()
+      }
+
+      if(!p.checked){return}
+      let a = p.cloneNode(true)
+
+      form.querySelector('.permissions').appendChild(a)
+    })
+    modal.classList.add("hidden");
+  });
+
+  // Close when clicking backdrop
+  modal.querySelector(".perm-modal-backdrop")
+    .addEventListener("click", () => {
+      modal.classList.add("hidden");
+    });
+
+});
+</script>
+
+
+    </div>
+  </div>
+
+<script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
+<script src="{% get_static_prefix %}assets/js/script.js"></script>
+<script src="{% get_static_prefix %}assets/js/theme.js"></script>
+<script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
+
+   
+<script>
+  layout_change('light');
+</script>
+   
+<script>
+  layout_sidebar_change('light');
+</script>
+  
+<script>
+  change_box_container('false');
+</script>
+ 
+<script>
+  layout_caption_change('true');
+</script>
+   
+<script>
+  layout_rtl_change('false');
+</script>
+ 
+<script>
+  preset_change('preset-1');
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  /* ===============================
+     DISPLAY PICTURE PREVIEW
+  ================================ */
+  const previewImg = document.querySelector(".preview-img");
+  const fileInput = document.querySelector(".add-display-picture-input");
+  const plusBtn = document.querySelector(".add-display-picture");
+
+  if (previewImg && fileInput) {
+    // Click image or plus icon → open file picker
+    previewImg.addEventListener("click", () => fileInput.click());
+    plusBtn?.addEventListener("click", () => fileInput.click());
+
+    // Preview selected image
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image file");
+        fileInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        previewImg.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ===============================
+     INPUT FOCUS UX (OPTIONAL)
+  ================================ */
+  document.querySelectorAll(".form-control, .form-select").forEach(el => {
+    el.addEventListener("focus", () => {
+      el.closest(".col-md-4, .col-md-3, .col-md-6, .col-6")?.classList.add("focused");
+    });
+
+    el.addEventListener("blur", () => {
+      el.closest(".col-md-4, .col-md-3, .col-md-6, .col-6")?.classList.remove("focused");
+    });
+  });
+
+  /* ===============================
+     PREVENT DOUBLE SUBMIT
+  ================================ */
+  const form = document.querySelector(".add-employee-form");
+  if (form) {
+    form.addEventListener("submit", () => {
+      const btn = form.querySelector("button[type='submit']");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "Creating...";
+      }
+    });
+  }
+
+});
+</script>
+
+</body>
+</html>

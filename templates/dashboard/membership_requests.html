@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- [Favicon] icon -->
+    <link rel="icon" href="" type="image/x-icon" />
+    <!-- [Google Font : Public Sans] icon -->
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <!-- [phosphor Icons] https://phosphoricons.com/ -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/phosphor/duotone/style.css" />
+    <!-- [Tabler Icons] https://tablericons.com -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/tabler-icons.min.css" />
+    <!-- [Feather Icons] https://feathericons.com -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/feather.css" />
+    <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/fontawesome.css" />
+    <!-- [Material Icons] https://fonts.google.com/icons -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/material.css" />
+    <!-- [Template CSS Files] -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style.css" id="main-style-link" />
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style-preset.css" />
+    <link rel="stylesheet" href="{% static 'assets/css/dataTables.min.css' %}">
+  </head>
+  <body>
+    {% include 'components/nav.html' %}
+    <style>
+      *{
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+      }
+
+      .pc-container{
+        height: 100%;
+      }
+      body{
+        max-height: 100vh;
+      }
+      .clickable{cursor: pointer;}
+
+      .hidden{display:none}
+
+      .membership_requests {
+        display: flex;
+        height: 85vh;
+        justify-content: center;
+        background: var(--bg-main, #f5f5f5);
+      }
+
+      .content {
+        width: 90%;
+        height: 100%;
+        display: flex;
+        flex-flow: row wrap;
+        justify-content: center;
+        padding: 1rem;
+        gap: 1rem;
+        align-content: flex-start;
+      }
+
+      .card.request {
+        width: min(250px, 100%);
+        height: 300px;
+        padding: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: space-between;
+        background: var(--bg-card, #ffffff);
+        border-radius: 10px;
+        border: 1px solid var(--border-soft, #e0e0e0);
+        position: relative;
+      }
+
+      .card.request:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .card.request.removed {
+        opacity: 0;
+        transform: scale(0.95);
+        transition: opacity 300ms ease, transform 300ms ease;
+      }
+
+      .request-img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid var(--border-accent, #ddd);
+        background: #f8f8f8;
+      }
+
+      .request-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        gap: 0.5rem;
+        border-top: 1px solid var(--border-soft, #eee);
+        margin-top: 0.5rem;
+      }
+
+      .name.detail {
+        font-weight: 600;
+        font-size: 1rem;
+        color: var(--text-main, #333);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
+
+      .date_of_birth.detail {
+        font-size: 0.85rem;
+        color: var(--text-soft, #666);
+        background: var(--bg-soft, #f8f8f8);
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border-soft, #eee);
+      }
+
+      .actions input[type="hidden"] {
+        display: none;
+      }
+
+      .actions .cover {
+        background: var(--bg-accent, #007bff);
+        border-radius: 6px;
+        width: 80%;
+        overflow: hidden;
+        transition: all 0.3s ease;
+      }
+
+      .actions .cover:hover {
+        opacity: 0.9;
+      }
+
+      .actions button.approve-request {
+        background: transparent;
+        border: none;
+        text-align: center;
+        width: 100%;
+        padding: 0.6rem;
+        color: white;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.95rem;
+      }
+
+      .actions button.approve-request:hover:not(.disabled) {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .actions button.approve-request.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .actions .delete-request {
+        width: 20%;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--danger, #dc3545);
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .actions .delete-request:hover {
+        background: var(--danger, #c82333);
+        transform: scale(1.05);
+      }
+
+      .actions .delete-request svg {
+        width: 20px;
+        height: 20px;
+        fill: white;
+      }
+
+      /* Empty state styling */
+      .content:empty::before {
+        content: "No membership requests found";
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 200px;
+        color: var(--text-soft, #999);
+        font-size: 1.1rem;
+        width: 100%;
+        grid-column: 1 / -1;
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 1200px) {
+        .content {
+          width: 80%;
+        }
+      }
+
+      @media (max-width: 992px) {
+        .content {
+          width: 90%;
+        }
+
+        .card.request {
+          width: min(220px, 100%);
+        }
+      }
+
+      @media (max-width: 768px) {
+        .membership_requests {
+          height: auto;
+          min-height: 85vh;
+        }
+
+        .content {
+          width: 95%;
+          gap: 0.75rem;
+        }
+
+        .card.request {
+          width: min(200px, 100%);
+          height: 280px;
+        }
+
+        .request-img {
+          height: 160px;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .content {
+          width: 100%;
+          padding: 0.5rem;
+          justify-content: center;
+        }
+
+        .card.request {
+          width: 100%;
+          max-width: 300px;
+          height: auto;
+          min-height: 320px;
+        }
+
+        .request-info {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.25rem;
+        }
+
+        .name.detail,
+        .date_of_birth.detail {
+          width: 100%;
+        }
+      }
+
+      /* Animation for card removal */
+      @keyframes fadeOut {
+        from {
+          opacity: 1;
+          transform: scale(1);
+        }
+        to {
+          opacity: 0;
+          transform: scale(0.95);
+        }
+      }
+
+      .card.request.removing {
+        animation: fadeOut 0.3s ease forwards;
+      }
+
+      /* Status indicators */
+      .card.request.approved {
+        border-color: var(--success, #28a745);
+      }
+
+      .card.request.pending {
+        border-color: var(--warning, #ffc107);
+      }
+
+      .card.request.rejected {
+        border-color: var(--danger, #dc3545);
+      }
+
+      /* Loading state for cards */
+      .card.request.loading {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card.request.loading::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        animation: loading 1.5s infinite;
+      }
+
+      @keyframes loading {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+      }
+
+      .my-modal{
+        position: fixed;
+        top: 0;
+        visibility: hidden;
+        opacity: 0;
+        background: #ffffff13;
+        backdrop-filter: blur(6px);
+        height: 100vh;
+        width: 100%;
+        z-index: 4000;
+        transition: all 0.3s linear;
+      }
+
+      .my-modal.active{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        visibility: visible;
+        opacity: 1;
+      }
+
+
+      .settings-wrapper {
+        width: max(25%, 250px);
+        height: 100vh;
+        background: white;
+        position: fixed;
+        top: 0;
+        right: 0;
+        transform: translateX(100%);
+        border-radius: 15px;
+        z-index: 5000;
+        display: flex;
+        transition: transform 0.3s ease;
+      }
+
+      .settings-wrapper.active {
+        transform: translateX(0);
+      }
+
+      .settings-content {
+        position: relative;
+        padding: 0.5rem;
+      }
+
+      .settings-button {
+        position: absolute;
+        right: 100%;      /* ← exactly sidebar width */
+        top: 35%;
+        margin: 0.5rem;
+        border: 1.5px solid #29292949;
+        padding: 0.25rem;
+        border-radius: 5px;
+        backdrop-filter: blur(5px);
+        cursor: pointer;
+      }
+
+      .approve-request-form{
+        visibility: hidden;
+      }
+
+      .approve-request-form.active{
+        visibility: visible;
+      }
+
+      .disabled{
+        opacity: 0.7;
+        pointer-events: none;
+      }
+
+      .error{
+        color: red;
+      }
+      .success{
+        color: green;
+      }
+
+      .my-actions{
+        display: flex;
+        width: 100%;
+        height: 7.5vh;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.1rem;
+      }
+
+      .my-actions .action-set-1{
+        height: 100%;
+        border: none;
+        border-radius: 4px;
+        font-size: 1.2rem;
+        display: flex;
+        flex-flow: column nowrap;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        width:  max(20%, 150px)
+      }
+
+      .my-actions .batch-mode{
+        background: #d5d5d5ff;
+      }
+
+      .my-actions .batch{
+        background: #125ff7ff;
+      }
+
+      .my-actions .action-set-1 span{
+        font-size: 0.75rem;
+      }
+
+
+
+      @keyframes spin {
+        0%{transform: rotate(0deg)}
+        100%{transform: rotate(360deg)}
+      }
+
+
+    </style>
+
+    <div class="pc-container">
+      <div class="pc-content">
+        <div class="carousel">
+          <style>
+            .carousel{
+              width: 100%;
+              height: 15vh;
+              overflow: hidden;
+            }
+
+            .carousel .cards{
+              display: flex;
+              flex-flow: row nowrap;
+              gap: 0.3%;
+              height: 100%;
+              width: 100%;
+              overflow: auto;
+              scroll-behavior: smooth;
+              scroll-snap-type: x mandatory;
+            }
+
+            .carousel .cards::-webkit-scrollbar {
+              display: none;
+            }
+
+            .carousel .cards {
+              scrollbar-width: none; /* Firefox */
+            }
+
+            .carousel .cards .card{
+              display: flex;
+              flex-flow: row nowrap;
+              scroll-snap-align: start;
+              border: 2px solid #3131312e;
+              flex-shrink: 0;
+              flex-grow: 0;
+              border-radius: 5px;
+              width: 33%;
+              align-items: center;
+            }
+            /* ===== CARD BASE ===== */
+            .card{
+              transition: transform .25s ease, box-shadow .25s ease;
+            }
+            .carousel .cards .card{
+              background: #fff;
+              border-radius: 16px;
+              padding: 1.2rem 1.4rem;
+              display: flex;
+              align-items: center;
+              gap: 1rem;
+              box-shadow: 0 10px 25px rgba(0,0,0,.06);
+              transition: transform .25s ease, box-shadow .25s ease;
+            }
+
+            .card:hover{
+              transform: translateY(-4px);
+              box-shadow: 0 18px 35px rgba(0,0,0,.08);
+            }
+
+            .carousel .cards .card svg{
+              width: 42px;
+              height: 42px;
+              padding: .6rem;
+              border-radius: 12px;
+              flex-shrink: 0;
+            }
+
+            .card h3{
+              margin: 0;
+              font-size: 1.6rem;
+              font-weight: 700;
+            }
+
+            .card span{
+              font-size: .85rem;
+              opacity: .75;
+            }
+
+            /* ===== PENDING CARD ===== */
+            .card.pending{
+              border-left: 6px solid #f59e0b;
+            }
+
+            .card.pending svg{
+              background: #fef3c7;
+              color: #f59e0b;
+            }
+
+            .card.pending h3{
+              color: #b45309;
+            }
+
+            /* ===== APPROVED CARD ===== */
+            .card.approved{
+              border-left: 6px solid #22c55e;
+            }
+
+            .card.approved svg{
+              background: #dcfce7;
+              color: #22c55e;
+            }
+
+            .card.approved h3{
+              color: #15803d;
+            }
+
+            /* ===== TOTAL REQUESTS CARD ===== */
+            .card.total_requests{
+              border-left: 6px solid #3b82f6;
+            }
+
+            .card.total_requests svg{
+              background: #dbeafe;
+              color: #3b82f6;
+            }
+
+            .card.total_requests h3{
+              color: #1d4ed8;
+            }
+
+
+            @media (max-width: 500px){
+              .carousel .cards .card{
+                width: 100%;
+              }
+            }
+          </style>
+          <div class="cards">
+            <div class="card pending">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <div>
+                <h3> {{pending.count}}</h3>
+                <span class=''>Pending</span>
+              </div>
+              
+            </div>
+            <div class="card approved">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+              <div>
+                <h3> {{approved.count}}</h3>
+                <span class=''>Approved</span>
+              </div>
+            </div>
+            <div class="card total_requests">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <div>
+                <h3> {{total_requests.count}}</h3>
+                <span class=''>Total Requests</span>
+              </div>
+            </div>
+            {% comment %} <div class="card indigo">
+
+            </div> {% endcomment %}
+          </div>
+        </div>
+        <div class="my-actions">
+
+          <div class="action-set-1 batch-mode">
+            Batch Mode
+            <span id='mode'>Off</span>
+          </div>
+
+          <div class="action-set-1 batch disabled">
+            Batch
+            <span id="num">0</span>
+          </div>
+
+        </div>
+
+        <div class="membership_requests">
+          <div class="content">
+
+            {% for request in requests %}
+              <div class="card request" data-id='{{request.id}}'>
+                <img src="{{request.picture.url}}" alt="" class="request-img clickable" data-id='{{request.id}}'>
+                <div class="request-info">
+                  <span class="name detail">{{request.name}}</span>
+                  <span class="date_of_birth detail">{{request.date_of_birth}}</span>
+                </div>
+                <div class="actions">
+                  <input type="hidden" value='{{request.id}}'>
+                  <div class="cover">
+                    <button class="approve-request" data-link = '{{request.link}}' data-name= '{{request.name}}'>Approve</button>
+                  </div>
+                  <span class="delete-request clickable"><svg xmlns="http://www.w3.org/2000/svg" height='25px' viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg></span>
+                </div>
+              </div>
+            {% endfor %}
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div class="my-modal"> </div>
+
+    <form action="" class='approve-request-form final'>
+      {% csrf_token %}
+      <label for="">Type in 'APPROVE' to continue</label>
+      <input type="text" name='approve' class='approve'>
+      <p class='alert'></p>
+      <input type="hidden" name ='request-link' class='request-link'>
+      <button type="submit" class='disabled submit-btn'>Approve</button>
+    </form>
+
+    <div class='hidden'>
+      <div class="approval-template approval">
+        <input type="text" name='name'>
+        <input type="hidden" name='request-link' class='link'>
+        <span class="delete"><svg xmlns="http://www.w3.org/2000/svg" height='25px' viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520ZM360-280h80v-360h-80v360Zm160 0h80v-360h-80v360ZM280-720v520-520Z"/></svg></span>
+      </div>
+    </div>
+
+    <style>
+      .add-approvals{
+        width: max(25%, 250px);
+        height: 100%;
+        background: white;
+        border-radius: 5px;
+        top: 0;
+        position: fixed;
+        left: -100%;
+        z-index: 5000;
+        display: flex;
+        transition: all 0.1s linear;
+        padding: 0.5rem;
+      }
+
+      .add-approvals.active{
+        left: 0px;
+      }
+
+      .approval-form{
+        display: flex;
+        height: 100%;
+        justify-content: space-between;
+        flex-flow: column nowrap;
+        width: 100%;
+      }
+
+      .approvals{
+        height: 80%;
+        overflow: auto;
+        display: flex;
+        flex-flow: column nowrap;
+        gap: 0.25rem;
+      }
+
+      .approvals .approval{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 7.5%;
+        gap: 0.25rem;
+      }
+
+      .approval input{
+        width: 90%;
+        height: 100%;
+        padding: 0px 5px;
+      }
+
+      .approval span{
+        cursor: pointer;
+        width: 10%;
+        border-radius: 3px;
+        padding: 0.25rem;
+        background: #ff0000ff;
+        display: grid;
+        place-content: center;
+      }
+
+      .approval-form .final{
+        width: 100%;
+        height: 20%;
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .approval-form .final div{
+        display: flex;
+        flex-flow: row nowrap;
+        width: 100%;
+        justify-content: center;
+        gap: 0.5rem;
+        position: relative;
+      }
+
+      .approval-form .final div button{
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        transition: all 0.3s;
+      }
+
+      .approval-form .final div button:first-child{
+        background: #6eff4eff;
+        color: whitesmoke;
+      }
+
+      .approval-form .final div button:nth-child(2){
+        background: #4ec1ffff;
+        color: black;
+      }
+
+      .approval-form .final div:first-child{
+        height: 30%;
+      }
+
+      .approval-form .final input{
+        width: 100%;
+        height:100%;
+        font-size: 1.2rem;
+        padding: 10px 12px;
+        outline: none;
+        transition: all 0.3s linear;
+      }
+
+      .approval-form .final input:focus,
+      .approval-form .final input:valid{
+        border: none;
+        box-shadow: 0px 0px 3px 1px #f4ea6bff;
+      }
+
+      .approval-form .final input:focus ~ .label,
+      .approval-form .final input:valid ~ .label{
+        transform: translate(2px, 0%);
+        font-size: 0.5rem;
+      }
+
+      .approval-form .final .label{
+        position: absolute;
+        transition: all 0.3s linear;
+        left: 0;
+        transform: translate(5px, 50%)
+      }
+    </style>
+
+    <div class="add-approvals">
+      <form action="" class='approval-form'>
+        {% csrf_token %}
+        <div class='approvals'>
+
+        </div>
+        <div class='final'>
+          <div>
+            <input type="text" name = 'approve' class='approve' required>
+            <span class='label'>APPROVE</span>
+          </div>
+          <p class='alert hidden'></p>
+          <div>
+            <button type="submit" class='submit-btn disabled'>Submit</button> <button type="button" class='clear-all'>Clear All</button>
+          </div>
+        </div>
+      </form>
+
+    </div>
+
+    <div class="settings-wrapper">
+      <div class="settings-content">
+        <div class='settings-button clickable' >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm70-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z"/></svg>
+        </div>
+        <div class="settings-container">
+          <h1>Settings</h1>
+          <div class="settings">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      .request-total-info{
+        height:70%;
+        width: max(30%, 350px);
+        background: #fafcffff;
+        border-radius: 5px;
+        padding: 1rem;
+        box-shadow:2px 9px 10px #40404084, -2px -9px 10px #d0d0d086;
+      }
+
+      .information {
+        display: flex;
+        height: 100%;
+        flex-flow: column nowrap;
+      }
+
+      .information .image{
+        width: 100%;
+        height: 20%;
+        display: grid;
+        place-content: center;
+      }
+
+      .information .image img{
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        object-fit: cover;
+      }
+
+      .information .data{
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: space-between;
+        height: 80%;
+      }
+
+      .information .data p{
+        font-weight: bold;
+        font-size: 1.15rem;
+      }
+
+      .information .data span{
+        font-weight: normal;
+
+      }
+      .request-total-info.active{
+        transform: scale(1);
+      }
+    </style>
+
+    <div class="hidden">
+      {% for request in requests  %}
+      <div class="request-total-info " data-id='{{request.id}}'>
+        <div class='information'>
+          <div class="image"><img src="{{request.picture.url}}"  alt=""></div>
+          <div class='data'>
+            <p class='last-name'>Last Name: <span>{{request.last_name}}</span></p>
+            <p class='first-name'>First Name: <span>{{request.first_name}}</span></p>
+            <p class='other-names'>Other Names: <span>{{request.other_names}}</span></p>
+            <p class='gender'>Gender: <span>{{request.gender}}</span></p>
+            <p class='date_of_birth'>Date of Birth: <span>{{request.date_of_birth}}</span></p>
+            <p class='education'>Education: <span>{{request.education}}</span></p>
+            <p class='occupation'>Occupation: <span>{{request.occupation}}</span></p>
+            <p class='address'>Address: <span>{{request.address}}</span></p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+
+
+    <script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
+    <script src="{% get_static_prefix %}assets/js/script.js"></script>
+    <script src="{% get_static_prefix %}assets/js/theme.js"></script>
+    <script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
+
+    <script>
+      let set_wrap = document.querySelector('.settings-wrapper')
+      let set_btn = document.querySelector('.settings-button')
+      let modal = document.querySelector('.my-modal')
+      let approve_buttons = Array.from(document.querySelectorAll('.approve-request'))
+      let requests = Array.from(document.querySelectorAll('.request'))
+      let approve_request_form = document.querySelector('.approve-request-form')
+      let add_approvalsEl = document.querySelector('.add-approvals')
+      let approve_requests_url = '/api/approve-requests'
+      let triggers = Array.from(document.querySelectorAll('.request-img'))
+
+      const display_request_info = () => {
+        let request_infos = Array.from(document.querySelectorAll('.request-total-info'))
+        triggers.forEach(trigger => {
+          let id = trigger.getAttribute('data-id')
+          trigger.onclick = () => {
+            let request_info = request_infos.find(r => r.getAttribute('data-id') === id)
+            modal.appendChild(request_info)
+            modal.classList.add('active')
+
+            request_info.classList.add('active')
+          }
+        })
+      }
+
+      const validate_approve_input =()=>{
+        document.addEventListener('input', e => {
+          if (!e.target.matches('input[name="approve"]')) return;
+
+          const container = e.target.closest('.final') || e.target.closest('form');
+          if (!container) return;
+
+          const alertBox = container.querySelector('.alert');
+          alertBox.classList.remove('hidden')
+          const submitBtn = container.querySelector('.submit-btn');
+
+          const value = e.target.value.trim();
+
+          value == ''?alertBox.classList.add('hidden'):console.log()
+
+          // Reset state
+          submitBtn.classList.add('disabled');
+          alertBox.textContent = '';
+          alertBox.classList.remove('success', 'error');
+
+          if (value === '') return;
+
+          if (value !== 'APPROVE') {
+            alertBox.textContent = "Please type 'APPROVE'";
+            alertBox.classList.add('error');
+          } else {
+            alertBox.textContent =
+              "The approve button has been enabled, please continue";
+            alertBox.classList.add('success');
+            submitBtn.classList.remove('disabled');
+          }
+        });
+      }
+
+      function flipRemove(elementsToRemove) {
+        const cards = [...document.querySelectorAll('.request')];
+
+        // FIRST
+        const first = new Map();
+        cards.forEach(card => {
+          first.set(card, card.getBoundingClientRect());
+        });
+
+        // Animate removal
+        elementsToRemove.forEach(el => el.classList.add('removed'));
+
+        // Remove after fade
+        setTimeout(() => {
+          elementsToRemove.forEach(el => el.remove());
+
+          // LAST
+          cards.forEach(card => {
+            if (!card.isConnected) return;
+
+            const last = card.getBoundingClientRect();
+            const prev = first.get(card);
+            if (!prev) return;
+
+            const dx = prev.left - last.left;
+            const dy = prev.top - last.top;
+
+            if (dx || dy) {
+              card.style.transform = `translate(${dx}px, ${dy}px)`;
+              card.style.transition = 'none';
+
+              requestAnimationFrame(() => {
+                card.style.transition = 'transform 400ms ease';
+                card.style.transform = '';
+              });
+            }
+          });
+        }, 300);
+      }
+
+
+      const toggle_textContent = (element, initial, replacement) => {
+        element.textContent =
+          element.textContent.trim() === initial ? replacement : initial;
+      };
+
+      const initiate_batches = () =>{
+        let batch_mode_btn = document.querySelector('.batch-mode')
+        let mode = batch_mode_btn.querySelector('#mode')
+
+        let batch = document.querySelector('.batch')
+        let num = document.querySelector('#num')
+
+        let items = []
+
+        batch.onclick = () => {
+          add_approvalsEl.classList.add('active')
+          modal.classList.add('active')
+        }
+
+        approve_buttons.forEach(btn => {
+          let name =  btn.getAttribute('data-name')
+          let link =  btn.getAttribute('data-link')
+          btn.onclick = () => {
+            let btn_text = btn.textContent
+            if(btn_text.trim().includes('Approve')){
+              let a = approve_request_form.cloneNode('true')
+              a.querySelector('.request-link').value = link
+              a.classList.add('active')
+
+              modal.appendChild(a)
+              modal.classList.add('active')
+              a.addEventListener('submit', async e => {
+                e.preventDefault()
+                let formdata = new FormData(a)
+                let res = await fetch(approve_requests_url, {method:'post', body:formdata})
+                let data = await res.json()
+
+                if(data.type.toLowerCase().includes('error')){
+                  alert(data.message)
+                  return
+                }
+                console.log(data)
+                a.remove()
+                modal.classList.remove('active')
+
+
+                const toRemove = [];
+
+                data.approved.forEach(serializer => {
+                  const m = requests.find(r =>
+                    Number(r.getAttribute('data-id')) === serializer.id
+                  );
+                  if (m) toRemove.push(m);
+                });
+
+                flipRemove(toRemove);
+
+              })
+            } else if (btn_text.trim().includes('Add')){
+              let group = document.querySelector('.approval-template').cloneNode(true)
+
+              let inputName=group.querySelector('[name = "name"]')
+              let inputLink=group.querySelector('[name = "request-link"]')
+              inputName.value = name
+              inputLink.value = link
+              inputName.readOnly = true
+              inputLink.readOnly = true
+
+              group.querySelector('.delete').onclick = () => {
+                toggle_textContent(btn, 'Added', 'Add to batch')
+                btn.classList.remove('disabled')
+                group.remove()
+                let js = JSON.parse(localStorage.getItem('items'))
+                let list = js.filter(i => i.link !== link)
+                localStorage.setItem('items', JSON.stringify(list))
+
+                num.textContent = list.length
+                if(num.textContent === '0'){batch.classList.add('disabled')}
+              }
+
+              add_approvalsEl.querySelector('.approvals').prepend(group)
+              let count = Number(num.textContent)
+              let btn_content = {'link': link}
+              items.push(btn_content)
+
+              localStorage.setItem('items', JSON.stringify(items))
+
+              batch.classList.remove('disabled')
+              num.textContent = count+1
+              btn.textContent = 'Added'
+              btn.classList.add('disabled')
+            }
+          }
+        })
+
+        batch_mode_btn.addEventListener('click', e => {
+          approve_buttons.forEach(btn => {toggle_textContent(btn, 'Approve', 'Add to Batch')})
+          toggle_textContent(mode, 'On', 'Off')
+
+          if(mode.textContent.trim().includes('On')){
+            localStorage.setItem('multiple-approval', true)
+          } else{
+            add_approvalsEl.classList.remove('active')
+            add_approvalsEl.querySelector('.approvals').innerHTML = ''
+            approve_buttons.forEach(btn => {btn.classList.remove('disabled')})
+            localStorage.setItem('multiple-approval', false)
+          }
+        })
+
+        let approvals = add_approvalsEl.querySelector('.approvals')
+        let clear = add_approvalsEl.querySelector('.clear-all')
+        clear.addEventListener('click', e => {
+          Array.from(approvals.children).forEach(child => {
+            if(!child.classList.contains('approval')) return
+            let link = child.querySelector('.link').value
+            let btn = approve_buttons.find(b => b.getAttribute('data-link') === link)
+            toggle_textContent(btn, 'Added', 'Add to batch')
+            btn.classList.remove('disabled')
+          })
+          approvals.innerHTML = ''
+          localStorage.setItem('items', '')
+          num.textContent = 0
+          batch.classList.add('disabled')
+        })
+
+      }
+
+
+
+      const get_localStorage = () => {
+        let status = localStorage.getItem('multiple-approval')
+        let is =localStorage.getItem('items')
+        let items = []
+        is?items=JSON.parse(is):[]
+
+
+        if (status === 'true'){
+          toggle_textContent(mode, 'On', 'Off')
+          approve_buttons.forEach(btn => {toggle_textContent(btn, 'Approve', 'Add to Batch')})
+        }
+
+        items.forEach(item => {
+          if (!item)return
+          let btn = approve_buttons.find(b => b.getAttribute('data-link') === item.link)
+          if(btn.textContent.includes('Add')) btn.click()
+
+        })
+      }
+
+
+      let form = document.querySelector('.approval-form')
+      form.addEventListener('submit', async e => {
+        e.preventDefault()
+        let formdata = new FormData(form)
+        let res = await fetch(approve_requests_url, {method:'post', body:formdata})
+        let data = await res.json()
+
+        if(data.type.toLowerCase().includes('error')){
+          alert(data.message)
+          return
+        }
+        add_approvalsEl.classList.remove('active')
+        modal.classList.remove('active')
+        console.log(data)
+
+
+        const toRemove = [];
+
+
+        data.approved.forEach(serializer => {
+          const m = requests.find(r =>
+            Number(r.getAttribute('data-id')) === serializer.id
+          );
+          if (m) toRemove.push(m);
+        });
+
+        flipRemove(toRemove);
+
+      })
+
+      set_btn.onclick = () => {
+        set_wrap.classList.toggle('active')
+        modal.classList.toggle('active')
+      }
+
+      document.addEventListener('click', e => {
+        if(e.target.classList.contains('my-modal')){
+          set_wrap.classList.remove('active')
+          modal.classList.remove('active')
+          modal.innerHTML = ''
+          add_approvalsEl.classList.remove('active')
+        }
+      })
+
+
+
+
+    </script>
+
+    <script>
+      display_request_info()
+    </script>
+
+    <script>
+      initiate_batches()
+    </script>
+
+    <script>
+      get_localStorage()
+    </script>
+
+    <script>
+      validate_approve_input()
+    </script>
+
+    <script>
+      layout_change('light');
+    </script>
+
+    <script>
+      layout_sidebar_change('light');
+    </script>
+
+    <script>
+      change_box_container('false');
+    </script>
+
+    <script>
+      layout_caption_change('true');
+    </script>
+
+    <script>
+      layout_rtl_change('false');
+    </script>
+
+    <script>
+      preset_change('preset-1');
+    </script>
+
+    <script src="{% static 'assets/js/jQuery.js' %}"></script>
+    <script src="{% static 'assets/js/dataTables.js' %}"></script>
+  </body>
+</html>

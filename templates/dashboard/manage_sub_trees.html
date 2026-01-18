@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <!-- [Favicon] icon -->
+  <link rel="icon" href="" type="image/x-icon" />
+  <!-- [Google Font : Public Sans] icon -->
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <!-- [phosphor Icons] https://phosphoricons.com/ -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/phosphor/duotone/style.css" />
+  <!-- [Tabler Icons] https://tablericons.com -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/tabler-icons.min.css" />
+  <!-- [Feather Icons] https://feathericons.com -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/feather.css" />
+  <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/fontawesome.css" />
+  <!-- [Material Icons] https://fonts.google.com/icons -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/material.css" />
+  <!-- [Template CSS Files] -->
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style.css" id="main-style-link" />
+  <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style-preset.css" />
+  <link rel="stylesheet" href="{% static 'assets/css/dataTables.min.css' %}">
+</head>
+<body>
+  {% include 'components/nav.html' %}
+  <div class="pc-container">
+    <div class="pc-content">
+      <div class="table-container">
+        <table id = 'Tab1'>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>SubTree Name</th>
+              <th>SubTree Members</th>
+              <th>Add Member</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            
+            {% for s in subtrees %}
+              <tr>
+                <td>{{forloop.counter}}</td>
+                <td>{{s.name}}</td>
+                <td>{{s.members.all.count|default:'0'}}</td>
+                <td>
+                  <button class="add-member classy-btn" data-id = '{{s.id}}'>
+                    <span class="btn-text">Add Member</span>
+                    <span class="btn-icon">+</span>
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+              
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+<style>
+.classy-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.classy-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+}
+
+.classy-btn:active {
+  transform: translateY(0);
+}
+
+.classy-btn .btn-icon {
+  font-size: 18px;
+  font-weight: bold;
+}
+</style>
+  <div class="my-modal"></div>
+
+  <style>
+    .add-to-subtree{
+      width: max(30%, 300px);
+      height: 70%;
+      border-radius: 8px;
+      box-shadow: 0px 0px 10px #1d1d1d75;
+      display:flex;
+      flex-flow: column nowrap;
+      justify-content: space-between;
+      padding: 1rem;
+      border: 1px solid #1c1c1c5f;
+    }
+
+    .add-to-subtree form{
+      width: 100%;
+      height: 100%;
+    }
+
+    .add-to-subtree .search-container{
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-flow: column nowrap;
+    }
+
+    .search-container #results{
+      position: absolute;
+      flex-flow: column nowrap
+      display: flex;
+      width: 100%;
+      max-height: 0;
+      background: white;
+      border-radius: 5px;
+      border: 1px solid #1d1d1d41;
+      top: 100%;
+      transition: max-height 0.3s linear;
+      visibility: hidden;
+      overflow: hidden;
+    }
+
+    .search-container #results.active{
+      visibility: visible;
+      max-height: 200px;
+      overflow: auto;
+    }
+
+    #results:-webkit-scrollbar{
+      width: 5px;
+    }
+
+    .result{
+      display: none;
+      padding: 1rem;
+      font-family: monospace;
+      background: #4adf4205;
+      transition: background 0.3s linear;
+    }
+
+    .active .result{
+      display: flex;
+      cursor: pointer;
+    }
+
+    .active .result:hover{
+      background: #4adf42ff;
+    }
+
+    .active .result.clicked{
+      background: #4adf42ff;
+    }
+
+    .result:not(.result:last-child){
+      border-bottom: 1px solid #242424de;
+    }
+
+    .disabled{
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    #members-to-append{
+      display: flex;
+      flex-flow: column nowrap;
+      justify-content: space-between;
+    }
+
+    #members-to-append .submit-btn{
+      width: 65%;
+      align-self: center;
+      padding: 0.5rem 0.5rem;
+      border-radius: 5px;
+      border:none;
+      background: #ffe921ff;
+      box-shadow: 0px 0px 5px #2f2f2f80;
+      transition: scale 0.3s linear;
+    }
+
+    #members-to-append .submit-btn:hover{
+      scale: 1.005;
+    }
+
+  </style>
+  
+
+<div class="add-to-subtree">
+  <form id="searchForm">
+    {% csrf_token %}
+    <div class="form-group search-container">
+      <input type="text" id= "memberSearch" placeholder="Type to search members..." autocomplete="off" name ='search'>
+      <div id="results" class= "search-results">
+        <div class="container">
+
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <form action="" id = 'members-to-append'>
+    {% csrf_token %}
+    <h2>Members</h2>
+
+    <div class="members">
+      
+    </div>
+    <input type="hidden" name="subtree-id" id= 'subtree-id'>
+
+    <button type="submit" class='submit-btn disabled'>Add Members</button>
+
+  </form>
+</div>
+
+<div class="hidden">
+  <div class="member">
+    <input type="text" readonly name="name" id="">
+    <input type="hidden" readonly name="member_id">
+  </div>
+</div>
+
+<div class="result"><span class="name"></span></div>
+
+<script defer>
+  const get_members_without_subtrees = async (formdata) => {
+    let url = '/api/get-members-without-subtrees'
+    try{
+      let res = await fetch(url, {method:'post', body:formdata})
+      let data = await res.json()
+
+      if (!data.success){
+        console.error('Error, ', data.message)
+        return
+      }
+      return data
+    } catch (e){
+      console.error('Error, ', e)
+    }
+  }
+  
+  let results = document.getElementById('results')
+  let results_container = document.getElementById('results')
+  let search_form = document.querySelector('#searchForm')
+  let searchInput = document.querySelector('#memberSearch')
+  let members_form = document.querySelector('#members-to-append')
+  let members_form_div = members_form.querySelector('.members')
+  let add_members_submit_btn = members_form.querySelector('.submit-btn')
+
+  const search_db = () => {
+    searchInput.addEventListener('input', async e => {
+      let search_value = e.target.value
+      if (search_value.trim() === '') {
+        results.classList.remove('active')
+        console.error('Search value is empty')
+        return
+      }
+
+      let formdata = new FormData(search_form)
+      let data = await get_members_without_subtrees(formdata)
+      const members = data.members
+      if(members.length === 0){
+        console.error('There are no members')
+        results.classList.remove('active')
+        return
+      }
+      results_container.innerHTML = ''
+
+      display_members(members)
+    })
+  }
+  let index = 0
+  const display_members = (members) => {
+    members.forEach(member => {
+      let result = document.querySelector('.result')
+      let clone = result.cloneNode(true)
+      clone.querySelector('.name').textContent = member.name
+      //clone.setAttribute('data-id', member.member_id)
+      //clone.setAttribute('data-name', member.name)
+      results.classList.add('active')
+      results_container.appendChild(clone)
+      let classList = clone.classList
+
+      let form_group_clone = document.querySelector('.member').cloneNode(true)
+      form_group_clone.querySelector('[name = "name"]').value = member.name
+      form_group_clone.querySelector('[name = "member_id"]').value = member.member_id
+      clone.addEventListener('click', e => {
+        
+        
+        if(classList.contains('clicked')){
+          index--
+          if(index===0){
+            add_members_submit_btn.classList.add('disabled')
+          }
+          form_group_clone.remove()
+          classList.remove('clicked')
+          return
+        }
+        index++
+        if(index>0){
+          add_members_submit_btn.classList.remove('disabled')
+        }
+        members_form_div.appendChild(form_group_clone)
+        classList.add('clicked')
+      })
+    })
+  }
+
+  const submit_members = () => {
+    let url = '/api/add-members-to-subtree'
+    members_form.addEventListener('submit', async e => {
+      e.preventDefault()
+      let formdata = new FormData(members_form)
+      let res = await fetch(url, {method:'post', body:formdata})
+      let data = await res.json()
+      searchInput.value = ''
+      results_container.innerHTML = ''
+      members_form_div.innerHTML = ''
+      add_members_submit_btn.classList.add('disabled')
+      console.log(data)
+    })
+  }
+</script>
+<script>
+  submit_members()
+</script>
+
+
+<style>
+  .my-modal{
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    backdrop-filter: blur(3px);
+    z-index: 5000;
+    cursor: pointer;
+    transition: all 0.3s linear;
+  }
+
+  .my-modal.active{
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .add-to-subtree{
+    cursor: default;
+    visibility: hidden;
+    width: max(30%, 250px);
+    min-height: 60vh;
+    background: white;
+    border-radius: 3px;
+    box-shadow: 2px 5px 12px #2c2c2c3b, -2px -5px 12px #ffffff44; 
+  }
+
+  .add-to-subtree.active{
+    visibility: visible;
+  }
+</style>
+
+  <script>
+    let add_member_btns = document.querySelectorAll('.add-member')
+    let my_modal = document.querySelector('.my-modal')
+    let add_div = document.querySelector('.add-to-subtree')
+
+    add_member_btns.forEach(btn => {
+      btn.onclick = () => {
+        my_modal.appendChild(add_div)
+        add_div.classList.add('active')
+        my_modal.classList.add('active')
+        let i =btn.getAttribute('data-id')
+        document.getElementById('subtree-id').value =i
+      }
+    })
+
+    document.addEventListener('click', e => {
+      if(e.target.classList.contains('my-modal')) {
+        add_div.classList.remove('active')
+        my_modal.classList.remove('active')
+        my_modal.innerHTML = ''
+        }
+    })
+  </script>
+
+<script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
+<script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
+<script src="{% get_static_prefix %}assets/js/script.js"></script>
+<script src="{% get_static_prefix %}assets/js/theme.js"></script>
+<script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
+<script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
+<script src="{% static 'assets/js/jQuery.js' %}"></script>
+<script src = '{% static "assets/js/dataTables.js" %}'></script>
+
+<script>$(document).ready(function() {$('#Tab1').DataTable({paging: true,searching: true,order: [[0, 'desc']],info: true })})</script>
+<script>search_db()</script>
+
+<script>
+  layout_change('light');
+</script>
+   
+<script>
+  layout_sidebar_change('light');
+</script>
+  
+<script>
+  change_box_container('false');
+</script>
+ 
+<script>
+  layout_caption_change('true');
+</script>
+   
+<script>
+  layout_rtl_change('false');
+</script>
+ 
+<script>
+  preset_change('preset-1');
+</script>
+</body>
+</html>

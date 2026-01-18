@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Records Wizard</title>
+
+  <style>
+    /* ================= THEME ================= */
+    :root{
+      --bg:#f4f8ff;
+      --card:#ffffff;
+      --border:#e2e8f0;
+      --muted:#64748b;
+      --primary:#0ea5e9;
+      --text:#0f172a;
+      --radius:18px;
+    }
+
+    .dark{
+      --bg:#0b1220;
+      --card:#020617;
+      --border:#1e293b;
+      --muted:#94a3b8;
+      --primary:#38bdf8;
+      --text:#e5e7eb;
+    }
+
+    /* ================= RESET ================= */
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+    }
+
+    /* ================= PAGE ================= */
+    body{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      background:
+        radial-gradient(1000px 500px at 10% -10%,#0ea5e933,transparent),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .page-wrapper{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      padding:16px;
+    }
+
+    /* ================= WIZARD ================= */
+    .wizard{
+      width:100%;
+      max-width:880px;
+    }
+
+    /* ================= STEPS CONTAINER ================= */
+    .steps-container{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:22px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ================= STEPS ================= */
+    .step{
+      display:none;
+      min-height: max(60%, 350px)
+    }
+
+    .step.active{
+      display:block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step h2{
+      font-size:1.2rem;
+      margin-bottom:18px;
+      color: var(--text);
+    }
+
+    /* ================= FIELD GRID ================= */
+    .field_groups{
+      display:grid;
+      grid-template-columns:repeat(12,1fr);
+      gap:20px;
+    }
+
+    .field{
+      grid-column:span 6;
+      position: relative;
+    }
+
+    .field.full{
+      grid-column:span 12;
+    }
+
+    /* Name fields in one row (desktop) */
+    .field input[name="first_name"],
+    .field input[name="other_names"],
+    .field input[name="last_name"]{
+      grid-column:span 4;
+    }
+
+    /* ================= INPUT CONTAINERS ================= */
+    .input-container {
+      position: relative;
+      width: 100%;
+    }
+
+    /* ================= FLOATING LABELS ================= */
+    .floating-label {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      background-color: var(--card);
+      padding: 0 6px;
+    }
+
+    .input-container input:focus + .floating-label,
+    .input-container input:valid + .floating-label {
+      top: 0;
+      transform: translateY(-50%);
+      font-size: 0.8rem;
+      color: var(--primary);
+    }
+
+    .input-container select:focus + .floating-label,
+    .input-container select:valid + .floating-label{
+      top: 0;
+      transform: translateY(-50%);
+      font-size: 0.8rem;
+      color: var(--primary);
+    }
+
+    /* ================= INPUTS & SELECTS ================= */
+    input, select{
+      width:100%;
+      padding:16px 14px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:transparent;
+      color:var(--text);
+      font-size:.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder{
+      color:transparent;
+    }
+
+    input:focus, select:focus{
+      outline:none;
+      border-color:var(--primary);
+      box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px;
+      padding-right: 40px;
+    }
+
+    /* ================= PHOTO UPLOAD ================= */
+    .photo-upload{
+      width:120px;
+      height:120px;
+      border-radius:50%;
+      border:2px dashed var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+      transition: border-color 0.2s;
+      margin: 0 auto;
+    }
+
+    .photo-upload:hover {
+      border-color: var(--primary);
+    }
+
+    .photo-upload img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:none;
+    }
+
+    .photo-upload span{
+      position:absolute;
+      bottom:8px;
+      font-size:.75rem;
+      padding:4px 10px;
+      border-radius:999px;
+      background:rgba(0,0,0,.55);
+      color:#fff;
+    }
+
+    /* Photo upload label */
+    .photo-label {
+      display: block;
+      text-align: center;
+      margin-bottom: 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+
+    /* ================= NAV ================= */
+    .nav{
+      display:flex;
+      gap:12px;
+      margin-top:22px;
+    }
+
+    .nav-btn{
+      flex:1;
+      text-align:center;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      cursor:pointer;
+      user-select:none;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-btn.next{
+      background:var(--primary);
+      color:#fff;
+      border:none;
+    }
+
+    .nav-btn.prev:hover {
+      border-color: var(--primary);
+    }
+
+    /* ================= SUBMIT ================= */
+    .submit-btn{
+      margin-top:20px;
+      width:100%;
+      padding:14px;
+      border-radius:14px;
+      border:none;
+      background:var(--primary);
+      color:#fff;
+      cursor:pointer;
+      font-size:.95rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 8px -1px rgba(14, 165, 233, 0.3);
+    }
+
+    /* ================= DRAFT SECTION ================= */
+    .draft-section{
+      margin-top:16px;
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .draft-section .action{
+      flex:1;
+      min-width:120px;
+      padding:12px;
+      text-align:center;
+      border-radius:14px;
+      border:1px dashed var(--border);
+      cursor:pointer;
+      font-size:.85rem;
+      color:var(--muted);
+      transition: all 0.2s;
+    }
+
+    .draft-section .action:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+    }
+
+    /* ================= MOBILE ================= */
+    @media(max-width:720px){
+      .steps-container{
+        padding:18px;
+      }
+
+      .field{
+        grid-column:span 12;
+      }
+
+      /* Stack name fields */
+      .field input[name="first_name"],
+      .field input[name="other_names"],
+      .field input[name="last_name"]{
+        grid-column:span 12;
+      }
+
+      .nav{
+        flex-direction:column;
+      }
+
+      .draft-section .action {
+        min-width: 100px;
+      }
+    }
+
+    /* ================= SMALL MOBILE ================= */
+    @media(max-width:420px){
+      .photo-upload{
+        width:96px;
+        height:96px;
+      }
+
+      input, select{
+        font-size:.9rem;
+        padding: 14px 14px 10px;
+      }
+
+      .step h2{
+        font-size:1.05rem;
+      }
+
+      .floating-label {
+        font-size: 0.9rem;
+      }
+      
+      .input-container.focused .floating-label,
+      .input-container.has-value .floating-label {
+        font-size: 0.75rem;
+      }
+    }
+
+    .disabled{
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    /* Theme toggle button */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 100;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--text);
+    }
+
+    /* Progress indicator */
+    .step-indicator {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+      gap: 8px;
+    }
+
+    .step-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: var(--border);
+      transition: background-color 0.3s;
+    }
+
+    .step-dot.active {
+      background-color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <!-- Theme Toggle -->
+  <div class="theme-toggle" id="themeToggle">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>
+    </svg>
+  </div>
+
+  <div class="page-wrapper">
+    <div class="wizard">
+      <div class="steps-container">
+
+        <form class="steps" id="multiStepForm" method="post" enctype="multipart/form-data">
+          <!-- STEP 1: PERSONAL INFORMATION -->
+          {% csrf_token %}
+          <div class="step active" id="step1">
+            <h2>Personal Information</h2>
+
+            <div class="field_groups">
+              <!-- Profile Photo -->
+              <div class="field full">
+                <label class="photo-label">Profile Photo</label>
+                <label class="photo-upload">
+                  <input type="file" name="picture" accept="image/*" id='profile-pic-input' hidden>
+                  <img id="photoPreview" alt="Profile preview">
+                  <span>Add Photo</span>
+                </label>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <input class='model-field' type="text" name="first_name" id="first_name" required>
+                  <label class="floating-label" for="first_name">First Name</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <input class='model-field' type="text" name="other_names" id="other_names">
+                  <label class="floating-label" for="other_names">Other Names</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <input class='model-field' type="text" name="last_name" id="last_name" required>
+                  <label class="floating-label" for="last_name">Last Name</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <input class='model-field' type="date" name="date_of_birth" id="date_of_birth" required>
+                  <label class="floating-label" for="date_of_birth">Date of Birth</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <select class='model-field' name="gender" id="gender" required>
+                    <option value=""></option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                  <label class="floating-label" for="gender">Gender</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <select class='model-field' name="marital_status" id="maritalStatus" required>
+                    <option value=""></option>
+                    <option value="single">Single</option>
+                    <option value="married">Married</option>
+                  </select>
+                  <label class="floating-label" for="maritalStatus">Marital Status</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: CONTACT INFORMATION -->
+          <div class="step" id="step2">
+            <h2>Contact Information</h2>
+
+            <div class="field_groups">
+              <div class="field full">
+                <div class="input-container">
+                  <input class='model-field' type="text" name="address" id="address" required>
+                  <label class="floating-label" for="address">Residential Address</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <input class='model-field' type="email" name="email" id="email" required>
+                  <label class="floating-label" for="email">Email Address</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <input class='model-field' type="tel" name="phone_number" id="phone_number" required>
+                  <label class="floating-label" for="phone_number">Phone Number</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 3: EDUCATION & OCCUPATION -->
+          <div class="step" id="step3">
+            <h2>Education & Occupation</h2>
+
+            <div class="field_groups">
+              <div class="field">
+                <div class="input-container">
+                  <select class='model-field' name="education" id="education" required>
+                    <option value=""></option>
+                    <option value="Primary">Primary</option>
+                    <option value="Junior High School(B.E.C.E)">Junior High School (B.E.C.E)</option>
+                    <option value="Senior High School(W.A.S.S.C.E)">Senior High School (W.A.S.S.C.E)</option>
+                    <option value="University(Diploma, Degree, Masters, PhD.)">University (Diploma, Degree, Masters, PhD.)</option>
+                  </select>
+                  <label class="floating-label" for="education">Education Level</label>
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="input-container">
+                  <input class='model-field' type="text" name="occupation" id="occupation" required>
+                  <label class="floating-label" for="occupation">Occupation</label>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Save</button>
+          </div>
+        </form>
+
+        <div class="nav">
+          <div class="nav-btn prev" onclick = 'prevStep()' id="prevBtn">Prev</div>
+          <div class="nav-btn next" onclick = 'nextStep()' id="nextBtn">Next</div>
+        </div>
+      </div>
+
+      <div class="draft-section">
+        <div onclick='load_draft()' class="action load-draft" id="loadDraft">
+          <div>Load Draft</div>
+        </div>
+        <div onclick='save_draft()' class="action" id="saveDraft">
+          <div>Save Draft</div>
+        </div>
+        <div onclick='clear_draft()' class="action" id="clearDraft">
+          <div>Clear Draft</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert"></div>
+  <style>
+    .alert{
+      position: fixed;
+      top: 5%;
+      left: -100%;
+      max-width: 75vw;
+      max-height: 3rem;
+      border: 1.5px solid #2121212d;
+      transition: all 1.5s linear;
+      padding: 0.5rem 1.5rem;
+      border-radius: 3px;
+      font-weight: bold;
+      font-family: cursive;
+      font-size: 1.2rem; 
+    }
+
+    .alert.good{
+      background: #33e550ff;
+      color: #e7f6fbff;
+      box-shadow: 4px 4px 16px #67f19564, -4px -4px 16px #61e7ce6c;
+    }
+    .alert.bad{
+      background: #fd1a1aff;
+      color: #e7f6fbff;
+      box-shadow: 4px 4px 16px #ff222264, -4px -4px 16px #0f22465b;
+    }
+    .alert.shown{
+      left: 5%;
+    }
+
+  </style>
+    <script>
+      let token = '{{token}}'
+      let currentStep = 0;
+      let steps = document.querySelectorAll('.step');
+      let count = steps.length
+      let next = document.querySelector('.next')
+      let prev = document.querySelector('.prev')
+      let form = document.querySelector('.steps')
+      let id = location.href.split('/')[4]
+      let url = `/login-api/sign-up/${id}/${token}`
+      let alert = document.querySelector('.alert')
+
+      let show = (message, state) => {
+          alert.textContent = message
+
+          alert.classList.add('shown')
+          alert.classList.add(state)
+          setTimeout(() => {alert.classList.remove('shown')}, 3000)
+      }
+
+      form.addEventListener('submit', async e => {
+        e.preventDefault()
+        document.querySelector('.submit-btn').classList.add('disabled')
+
+        let formData = new FormData(form)
+        let res = await fetch(url, {method:'post', body:formData})
+        let data = await res.json()
+
+        if(res.ok){
+          form.reset()
+          console.log(data)
+        }
+
+        if(data.type.toLowerCase().includes('alert')){
+          show('Succesful Sign Up 👍', 'good')
+          location.href = '/check-email'
+        }
+      })
+
+      const progress = document.querySelectorAll('.progress span');
+      prev.classList.add('disabled')
+
+      function updateUI() {
+        steps.forEach((s,i)=>s.classList.toggle('active',i===currentStep));
+        progress.forEach((p,i)=>p.classList.toggle('active',i<=currentStep));
+      }
+
+      function nextStep(){ if(currentStep<steps.length-1){currentStep++; updateUI();prev.classList.remove('disabled')}; if (currentStep === 2){next.classList.add('disabled')} }
+      function prevStep(){ if(currentStep>0){currentStep--; updateUI()} if (currentStep === 0){prev.classList.add('disabled');}  next.classList.remove('disabled')}
+
+
+      function previewPhoto(e){
+        const img=document.getElementById('photoPreview');
+        img.src=URL.createObjectURL(e.target.files[0]);
+        img.style.display='block';
+      }
+
+      let ppi = document.getElementById('profile-pic-input')
+
+      ppi.addEventListener('change', e => {previewPhoto(e)})
+
+      let model_fields = Array.from(document.querySelectorAll('.model-field'))
+
+      const save_draft = () => {
+        let json = {}
+        model_fields.forEach(m => {
+          let name = m.name
+          json[name] = m.value
+        })
+
+        let draft = JSON.stringify(json)
+
+        localStorage.setItem('draft', draft)
+        show('Successfuly saved 😎', 'good')
+      }
+
+      const load_draft = () => {
+        let d = localStorage.getItem('draft')
+        
+        model_fields.forEach(m => {
+          if(m.name === 'picture'){
+            return
+          }
+          let draft = JSON.parse(d)
+
+          m.value = draft[m.name]
+          show('Successfuly loaded 😎', 'good')
+        })
+      }
+
+      const clear_draft = () => {
+        model_fields.forEach(m => {
+          m.value = ''
+        })
+        
+        show('Successfuly cleared 😎', 'good')
+      }
+
+    </script>
+
+  </body>
+</html>

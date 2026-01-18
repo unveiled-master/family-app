@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+
+  <div class="content">
+    <form action="" method='post' class="create-family">
+      {% csrf_token %}
+      <div class="field">
+        <input type="text" name='family-name' required>
+        <label for="family-name">Family Name</label>
+      </div>
+      <div class="field">
+        <input type="text" name='family-description' required>
+        <label for="family-description">Description</label>
+      </div>
+      <div class="field">
+        <input type="email" name='email' required>
+        <label for="email">Email</label>
+      </div>
+      <button type="submit">Create</button>
+    </form>
+  </div>
+
+  <script>
+    let url = '/login-api/create-family'
+    document.addEventListener('submit', async e => {
+      e.preventDefault()
+      let form = e.target
+      let formdata = new FormData(form)
+
+      try{
+        let res = await fetch(url, {method:'post', body:formdata})
+        let data = await res.json()
+        console.log(data)
+      } catch(e){
+        console.error('Error, ', e)
+      }
+      
+
+    })
+  </script>
+  
+</body>
+</html>

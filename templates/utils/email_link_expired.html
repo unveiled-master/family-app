@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Expired</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .icon {
+            font-size: 64px;
+            color: #ff9500;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+        
+        .action-button {
+            background-color: #007aff;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .action-button:hover {
+            background-color: #0056cc;
+        }
+        
+        .secondary-link {
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+            display: block;
+        }
+        
+        .secondary-link a {
+            color: #007aff;
+            text-decoration: none;
+        }
+        
+        .secondary-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">⌛</div>
+        <h1>This Link Has Expired</h1>
+        <p>
+            The link you're trying to access is no longer valid. Links are typically available 
+            for a limited time to ensure security and privacy.
+        </p>
+        <p>
+            If you need to access this content, please request a new link or contact 
+            the sender for assistance.
+        </p>
+        <a href="#" class="action-button">Request New Link</a>
+        <span class="secondary-link">
+            Need help? <a href="mailto:support@example.com">Contact Support</a>
+        </span>
+    </div>
+</body>
+</html>

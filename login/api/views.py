@@ -1,0 +1,181 @@
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from login.api.serializers import *
+from app_1.models import *
+from chat.models import Chat
+from django.contrib.auth.hashers import check_password
+from django.db import transaction
+from app_1.utils import send_email
+from PIL import Image
+from io import BytesIO
+from django.core.files.base import ContentFile
+from uuid import uuid4
+from django.urls import reverse
+from django.utils import timezone
+from datetime import timedelta
+
+def resize_image(image_file, max_width=500, max_height=500):
+  """
+  Resize the image while keeping aspect ratio.
+  Returns a Django-friendly ContentFile.
+  """
+  img = Image.open(image_file)
+  img.thumbnail((max_width, max_height))  # maintains aspect ratio
+
+  # Save the resized image to memory
+  img_io = BytesIO()
+  img_format = img.format if img.format else 'PNG'
+  img.save(img_io, format=img_format)
+  img_content = ContentFile(img_io.getvalue(), name=image_file.name)
+
+  return img_content
+
+@api_view(['POST'])
+def sign_up(request,link, token):
+  r = request.data
+  f = request.FILES
+  family = Family.objects.filter(link = link).first()
+  email_link = EmailLink.objects.get(token = token)
+  
+  if email_link.used:
+    return Response({'type': 'Error', 'message': 'Email Link has already been used'})
+  
+  if email_link.is_expired():
+    return Response({'type': 'Error', 'message': 'Email Link is expired, kindly request another'})
+  
+  if not family:
+    return Response({'type': 'Error', 'message': 'Family not found'})
+  
+  member = None
+  with transaction.atomic():
+    member = Member.objects.create(
+      family = family,
+      first_name = r.get('first_name'),
+      last_name = r.get('last_name'),
+      other_names = r.get('other_names'),
+      email = r.get('email'),
+      date_of_birth = r.get('date_of_birth'),
+      address = r.get('address'),
+      gender = r.get('gender'),
+      phone_number = r.get('phone_number'),
+      education = r.get('education'),
+      occupation = r.get('occupation'),
+      marital_status = r.get('marital_status'),
+      link = str(uuid4()),
+    )
+    
+    if 'admin' in request.META.get('HTTP_REFERER'):
+      permissions = Permissions.objects.create(is_admin = True)
+      chat = Chat.objects.create(is_group = True, admin = member, main_family_group_chat = True)
+      chat.users.add(member)
+      
+      member.permissions = permissions
+      member.was_requested = True
+      
+      member.save(update_fields=['permissions', 'was_reuqested'])
+    else:
+      permissions = Permissions.objects.create()
+      chat = Chat.objects.get(family = family, is_main_family_group_chat = True, name = f'{family.name} and Allied Families Group')
+      chat.users.add(member)
+      member.permissions = permissions
+      member.status = 'request'
+      member.was_requested = True
+      member.save(update_fields=['permissions','was_requested','status'])
+
+    email_link.used = True
+    email_link.save(update_fields=['used'])
+    
+    picture = f.get('picture')
+    if picture:
+      try:
+        member.picture = resize_image(picture)
+        member.save()
+      except Exception as e:
+        print('There was an error with the photo you uploaded, ', e)
+    
+  if member.permissions.is_admin:
+    email_link_2 = EmailLink.objects.create(email = member.email)
+    set_up = request.build_absolute_uri(reverse('set-password', args= [member.link, email_link_2.token]))
+    send_email('Admin Request', member.email, {"user": member, "family": family, "set_up": set_up}, "emails/email_1.html")
+    return Response({'type':'Alert', 'message': 'Admin request recieved'})
+  
+  send_email('Membership request', member.email, {"user": member,  "family": family}, "emails/hold_on.html")
+  
+  return Response({'type':'Alert', 'message': 'Membership recieved'})
+
+@api_view(['GET'])
+def log_out(request):
+  del request.session['member_id']
+  return Response({'':''})
+
+# for member in Member.objects.all():
+#   member.set_member_password('pass')
+
+@api_view(['POST'])
+def admin_login(request):
+  r = request.data
+  
+  admin_id = r.get('admin_id')
+  password = r.get('password')
+  
+  admin = Member.objects.get(member_id = admin_id)
+  if not check_password(password, admin.password):
+    return Response({'type':'error', 'message':'Incorrect Credentials'})
+  
+  if not admin.permissions.can_use_admin_system:
+    return Response({'type': 'error', 'message': 'You have no access to this page', 'status':False})
+  request.session['admin_id'] = admin_id
+  return Response({"":""})
+
+@api_view(['POST'])
+def create_family(request):
+  r = request.data
+  family_name = r.get('family-name')
+  description = r.get('family-description')
+  email = r.get('email')
+  
+  if family_name.strip() == '' or description.strip() == '' or email.strip() == '' or not '@' in email:
+    return Response({'type': 'Error', 'message':'Kindly fill in all required fields properly'})
+  
+  family = None
+  with transaction.atomic():
+    try:
+      family = Family.objects.create(name = family_name, description='description', link = uuid4())
+      
+    except Exception as e:
+      print('Error, could not create family, ', e)
+  
+  if not family:
+    return Response({'type':'Error', 'message':'Cannot set family at this moment due to an error please try again'})
+  
+  try:
+    email_link = EmailLink.objects.create(email = email, type='admin-sign-up')
+    
+    
+    set_up = request.build_absolute_uri(reverse('admin-sign-up',args= [family.link, email_link.token ]))
+    
+    send_email('Admin Profile Setup', email, {'family':family, 'set_up':set_up}, 'emails/admin-setup-email.html')
+  except Exception as e:
+    print('Error: ', e)
+    return Response({'type':'Error', 'message': 'Could not send email at this hour please wait a while or contact HQ'})
+    
+  return Response({'type':'Alert', 'message': 'You have successfully created a family. Kindly check your email for a link to set up your admin profile.'})
+
+@api_view(['POST'])
+def set_password(request, member_id):
+  r = request.data
+  member = Member.objects.filter(member_id = member_id).first()
+  family = member.family
+  perms = request.perms
+  
+  if not perms.can_activate_links:
+    return Response({'type':'Error', 'message':'Haha, real funny'})
+  if not member:
+    return Response({'type':'Error', 'message':'Member not found'})
+  
+  
+  email_link = EmailLink.objects.create(email = member.email, type='set-password', expires_at = timezone.now() + timedelta(minutes = 10))
+  
+  set_up_link = request.build_absolute_uri(reverse('set-password', args =[member.link, email_link.token]))
+  send_email('Membership Accepted', member.email, {"user": member, "family": family, "set_up": set_up_link}, "emails/email_1.html")
+  return Response({'type':'Alert', 'message':'Successfully created link', 'set_up_link':set_up_link})

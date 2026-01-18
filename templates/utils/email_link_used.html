@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Already Used</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .icon {
+            font-size: 64px;
+            color: #ff3b30;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+        
+        .info-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #ff3b30;
+            padding: 15px;
+            text-align: left;
+            margin-bottom: 25px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .info-box p {
+            margin: 0;
+            color: #555;
+            font-size: 14px;
+        }
+        
+        .action-button {
+            background-color: #007aff;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .action-button:hover {
+            background-color: #0056cc;
+        }
+        
+        .secondary-link {
+            color: #666;
+            font-size: 14px;
+            margin-top: 20px;
+            display: block;
+        }
+        
+        .secondary-link a {
+            color: #007aff;
+            text-decoration: none;
+        }
+        
+        .secondary-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">⚠️</div>
+        <h1>This Link Has Already Been Used</h1>
+        <p>
+            This single-use link has already been accessed. For security reasons, 
+            each link can only be used once to prevent unauthorized access.
+        </p>
+        
+        <div class="info-box">
+            <p><strong>Why you're seeing this message:</strong></p>
+            <p>• You've already successfully used this link before</p>
+            <p>• Someone else may have used the link</p>
+            <p>• You refreshed the page after completing the action</p>
+        </div>
+    </div>
+</body>
+</html>

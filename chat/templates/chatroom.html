@@ -1,0 +1,249 @@
+<!DOCTYPE html> 
+{%load static%}
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta content="Premium Multipurpose Admin & Dashboard Template" name="description" />
+    <meta content="" name="author" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <link rel="stylesheet" href="{% static 'chat.css' %}">
+  </head>
+
+  <style>
+    *{
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body{
+      display: flex;
+      height: 100vh;
+      flex-flow: row nowrap;
+    }
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      flex-shrink: 1;
+      flex-grow: 1;
+      width: min(clamp(400px, 25vw, 600px), 100%);
+      height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    /* ================= HEADER ================= */
+    .sidebar .head {
+      padding: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .sidebar .head > div:first-child {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    /* Three dots */
+    .dots-container {
+      display: flex;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      background: #6b7280;
+      border-radius: 50%;
+    }
+
+    /* ================= SEARCH ================= */
+    .search-section {
+      margin-top: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .search-section label {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    #search_chats {
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      outline: none;
+      font-size: 0.85rem;
+    }
+
+    #search_chats:focus {
+      border-color: #2563eb;
+    }
+
+    /* ================= CHAT LIST ================= */
+    .family-members {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .family-members ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .family-member {
+      padding: 0.75rem 1rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-left 0.15s linear;
+    }
+
+    .family-member:hover {
+      background: #f3f4f6;
+      border-left: 5px solid #0dedc0ff;
+    }
+
+    /* ================= CHAT ITEM ================= */
+    .description {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .last_message {
+      font-size: 0.75rem;
+      color: #6b7280;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 180px;
+    }
+
+    .last_seen {
+      font-size: 0.7rem;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+
+    /* ================= UTILITIES ================= */
+    .text-muted {
+      color: #6b7280;
+    }
+
+    .clickable {
+      cursor: pointer;
+    }
+
+    /* ================= SCROLLBAR ================= */
+    .family-members::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .family-members::-webkit-scrollbar-thumb {
+      background: #d1d5db;
+      border-radius: 10px;
+    }
+
+    .family-members::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+
+    iframe{
+      grid-column: 2 / 5;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <body data-layout='left' data-theme='family'>
+    <aside class="sidebar">
+      <div class='head'>
+        <div>
+          <h2>Chats</h2>
+          <div class="dots-container">
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+        <div class = 'search-section'>
+          <label for="">Search</label>
+          <input type="text" id="search_chats">
+        </div>
+      </div>
+      <nav class="family-members">
+        <ul>
+          {% for chat in chats %}
+          <li class= 'family-member clickable' data-link = '{{chat.link}}' >
+            <div class="description clickable">
+              <div>
+                <div class="name">
+                {% if chat.is_group %}
+                  {{chat.name}}
+                {% else %}
+                  {{chat.other_user.name}}
+                {% endif %}
+                </div>
+                <span class="last_message text-muted">Where were you man.....</span>
+              </div>
+              <div>
+                <div class="last_seen">Yesterday</div>
+              </div>
+            </div>
+          </li>
+          {% endfor %} 
+        </ul>
+      </nav>
+    </aside>
+    <iframe id = 'iframe' src="" frameborder="0"></iframe>
+    <style>
+      @media (max-width: 500px){
+        #iframe{display: none;}
+      }
+    </style>
+
+    <script>
+      let fms = document.querySelectorAll('.family-member')
+      let iframe = document.getElementById('iframe')
+      fms.forEach(fm => {
+        let link = fm.getAttribute('data-link')
+        let chat_link = `/chat/${link}`
+
+        fm.onclick = () => {
+          let width = window.innerWidth
+          console.log(width)
+
+          if(width <= 500){
+            location.href = chat_link
+            return
+          }
+
+          if(iframe.src.includes(chat_link)){
+            return
+          }
+            iframe.src = chat_link
+        }
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family System Dashboard</title>
+
+  <style>
+    :root{
+  --bg:#f4f8ff;
+  --card:#ffffff;
+  --border:#e2e8f0;
+  --muted:#64748b;
+  --primary:#0ea5e9;
+  --text:#0f172a;
+  --radius:18px;
+}
+
+.dark{
+  --bg:#0b1220;
+  --card:#020617;
+  --border:#1e293b;
+  --muted:#94a3b8;
+  --primary:#38bdf8;
+  --text:#e5e7eb;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 10% -10%,#0ea5e933,transparent),
+    var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  padding:28px;
+}
+
+/* DASHBOARD */
+.dashboard{
+  max-width:1200px;
+  margin:0 auto;
+  display:grid;
+  gap:22px;
+}
+
+/* HEADER */
+.dashboard-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.dashboard-header h1{
+  font-size:1.6rem;
+}
+
+.dashboard-header span{
+  color:var(--muted);
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:18px;
+}
+
+/* CARD */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:0 10px 40px rgba(0,0,0,.15);
+}
+
+.card h3{
+  font-size:1rem;
+  margin-bottom:10px;
+}
+
+.card p{
+  color:var(--muted);
+  font-size:.9rem;
+}
+
+/* STATS */
+.stat{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.stat strong{
+  font-size:1.8rem;
+}
+
+/* PROFILE */
+.profile{
+  display:flex;
+  gap:16px;
+  align-items:center;
+}
+
+.avatar{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  background:var(--border);
+  overflow:hidden;
+}
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.profile-info h4{
+  font-size:1.05rem;
+}
+
+/* LIST */
+.list{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.list-item{
+  display:flex;
+  justify-content:space-between;
+  font-size:.9rem;
+}
+
+/* BADGE */
+.badge{
+  padding:4px 10px;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--primary) 12%, transparent);
+  color:var(--primary);
+  font-size:.75rem;
+}
+
+/* GRID SPANS */
+.col-3{grid-column:span 3}
+.col-4{grid-column:span 4}
+.col-6{grid-column:span 6}
+.col-8{grid-column:span 8}
+.col-12{grid-column:span 12}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(6,1fr)}
+  .col-3,.col-4,.col-6,.col-8{grid-column:span 6}
+}
+
+@media(max-width:520px){
+  body{padding:18px}
+  .grid{grid-template-columns:1fr}
+  [class^=\"col-\"]{grid-column:span 1}
+}
+
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+
+    <!-- HEADER -->
+    <div class="dashboard-header">
+      <div>
+        <h1>Family System Dashboard</h1>
+        <span>Nene Awidi / Awudi Lineage</span>
+      </div>
+      <span>Last updated: Today</span>
+    </div>
+
+    <!-- GRID -->
+    <div class="grid">
+
+      <!-- TOTAL MEMBERS -->
+      <div class="card col-3">
+        <h3>Total Family Members</h3>
+        <div class="stat">
+          <strong>128</strong>
+          <span class="badge">Members</span>
+        </div>
+      </div>
+
+      <!-- GENERATIONS -->
+      <div class="card col-3">
+        <h3>Generations</h3>
+        <div class="stat">
+          <strong>6</strong>
+          <span class="badge">Levels</span>
+        </div>
+      </div>
+
+      <!-- MARRIED -->
+      <div class="card col-3">
+        <h3>Married</h3>
+        <div class="stat">
+          <strong>54</strong>
+          <span class="badge">People</span>
+        </div>
+      </div>
+
+      <!-- CHILDREN -->
+      <div class="card col-3">
+        <h3>Children</h3>
+        <div class="stat">
+          <strong>38</strong>
+          <span class="badge">Under 18</span>
+        </div>
+      </div>
+
+      <!-- FAMILY HEAD -->
+      <div class="card col-6">
+        <h3>Family Head</h3>
+        <div class="profile">
+          <div class="avatar"></div>
+          <div class="profile-info">
+            <h4>Nene Awidi</h4>
+            <p>Family Head • Ancestral Line</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT MEMBERS -->
+      <div class="card col-6">
+        <h3>Recently Added Members</h3>
+        <div class="list">
+          <div class="list-item"><span>Kwame Awudi</span><span class="badge">Child</span></div>
+          <div class="list-item"><span>Akosua Awidi</span><span class="badge">Married</span></div>
+          <div class="list-item"><span>Kofi Awudi</span><span class="badge">Single</span></div>
+        </div>
+      </div>
+
+      <!-- LINEAGE SUMMARY -->
+      <div class="card col-12">
+        <h3>Lineage Overview</h3>
+        <p>This family system records ancestral relationships, marriages, and descendants in a structured and traceable format.</p>
+
+        <h3>All Members</h3>
+        <ul class="members">
+          
+          {% for member in members %}
+            <li>{{member.name}}</li>
+          {% endfor %}
+            
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <script src='{% static "js/toggle_modes.js" %}'></script>
+
+</body>
+</html>

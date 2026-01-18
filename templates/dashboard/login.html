@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Log In</title>
+  <style>
+    /* Base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.5s;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* Light mode background */
+    body.light {
+      background-image: url('../static/images/e.jpg');
+      color: #333;
+    }
+
+    /* Dark mode background */
+    body.dark {
+      background-image: url('../static/images/f.jpg');
+      color: #fff;
+    }
+
+    /* Login form container */
+    .login-container {
+      background: rgba(0,0,0,0.6);
+      padding: 2rem;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: background 0.5s;
+    }
+
+    body.light .login-container {
+      background: rgba(255,255,255,0.8);
+      color: #333;
+    }
+
+    body.dark .login-container {
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.7rem;
+      margin-bottom: 1rem;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+    }
+
+    body.light input {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    body.dark input {
+      background: #222;
+      color: #fff;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.7rem;
+      border: none;
+      border-radius: 5px;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-bottom: 1rem;
+      transition: background 0.3s;
+    }
+
+    body.light button {
+      background: #333;
+      color: #fff;
+    }
+
+    body.dark button {
+      background: #fff;
+      color: #333;
+    }
+
+    /* Theme toggle */
+    .theme-toggle {
+      cursor: pointer;
+      text-decoration: underline;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body class="light">
+  <div class="login-container">
+    <h2>Admin Login</h2>
+    <form action="" class='form'>
+      {% csrf_token %}
+      <input type="text" placeholder="ADMIN ID" name = 'admin_id' required>
+      <input type="password" placeholder="Password" name = 'password' required>
+      <button type="submit">Log In</button>
+    </form>
+  </div>
+
+  <script src='{% static "js/toggle_modes.js" %}'></script>
+  <script>
+    let form = document.querySelector('.form')
+    let url = '/api/admin-login'
+    form.addEventListener('submit', async e => {
+      e.preventDefault()
+      let formdata = new FormData(form)
+      try{
+        let res = await fetch(url, {method:'post', body:formdata})
+        let data = await res.json()
+        console.log(data)
+
+        if (res.ok){
+          if (data.status === false) {
+            console.error('Error, ', data.message)
+            return
+          }
+          location.href = '/dashboard'
+        }
+      } catch(e){
+        console.error('Error, ', e)
+      }
+    })
+  </script>
+</body>
+</html>

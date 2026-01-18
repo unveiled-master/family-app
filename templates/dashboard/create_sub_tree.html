@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- [Favicon] icon -->
+    <link rel="icon" href="" type="image/x-icon" />
+    <!-- [Google Font : Public Sans] icon -->
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <!-- [phosphor Icons] https://phosphoricons.com/ -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/phosphor/duotone/style.css" />
+    <!-- [Tabler Icons] https://tablericons.com -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/tabler-icons.min.css" />
+    <!-- [Feather Icons] https://feathericons.com -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/feather.css" />
+    <!-- [Font Awesome Icons] https://fontawesome.com/icons -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/fontawesome.css" />
+    <!-- [Material Icons] https://fonts.google.com/icons -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/fonts/material.css" />
+    <!-- [Template CSS Files] -->
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style.css" id="main-style-link" />
+    <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style-preset.css" />
+  </head>
+  <body>
+    <style>
+      :root {
+        --earth: #5c3d2e;        /* main title color */
+        --leaf: #4caf50;         /* accent / highlight */
+        --light: #f5f1ec;        /* card background */
+        --text-muted: #666;      /* subtitles, muted text */
+        --text-light: #888;      /* label text */
+        --text-soft: #555;       /* sub-tree description text */
+        --border-muted: #ccc;    /* input bottom border */
+        --shadow-main: rgba(0,0,0,.15);
+        --shadow-soft: rgba(0,0,0,.08);
+        --sidebar-bg: #ffffff5e;
+        --sidebar-inner: #f9ffd183;
+        --subtree-bg-start: #fdfcfb;
+        --subtree-bg-end: #f3f4f6;
+      }
+
+      body.dark {
+        --earth: #d7bfae;            /* title color in dark mode */
+        --leaf: #7ee081;             /* accent / highlight in dark mode */
+        --light: #1e1e1e;            /* card background */
+        --text-muted: #b0b0b0;       /* subtitle / secondary text */
+        --text-light: #ccc;          /* input label text */
+        --text-soft: #c7c7c7;        /* sub-tree description */
+        --border-muted: #444;        /* input underline */
+        --shadow-main: rgba(0,0,0,.6);
+        --shadow-soft: rgba(0,0,0,.4);
+        --sidebar-bg: rgba(30,30,30,0.7);
+        --sidebar-inner: rgba(40,40,40,0.8);
+        --subtree-bg-start: #232526;
+        --subtree-bg-end: #2c2c2c;
+
+        background: radial-gradient(circle at top, #062a39ff, #064738ff);
+        color: var(--text-main);
+      }
+
+      body {
+        background: radial-gradient(circle at top, #e9f5e9, #d8e3d8); /* optional gradient, could make vars if needed */
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      .subtree-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 85vh;
+      }
+
+      .subtree-card {
+        background: var(--light);
+        padding: 2.5rem;
+        width: 380px;
+        border-radius: 20px;
+        box-shadow: 0 30px 60px var(--shadow-main);
+        animation: growIn .8s ease forwards;
+        position: relative;
+      }
+
+      .title {
+        text-align: center;
+        color: var(--earth);
+        font-size: 1.8rem;
+      }
+
+      .subtitle {
+        text-align: center;
+        margin-bottom: 2rem;
+        color: var(--text-muted);
+      }
+
+      .field {
+        position: relative;
+        margin-bottom: 2rem;
+      }
+
+      .field input,
+      .field textarea {
+        width: 100%;
+        padding: 12px 10px;
+        border: none;
+        background: transparent;
+        outline: none;
+        font-size: 1rem;
+        border-bottom: 2px solid var(--border-muted);
+      }
+
+      .field label {
+        position: absolute;
+        left: 10px;
+        top: 12px;
+        color: var(--text-light);
+        pointer-events: none;
+        transition: .3s;
+      }
+
+      .field .line {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: var(--leaf);
+        transition: .3s;
+      }
+
+      .field input:focus ~ label,
+      .field textarea:focus ~ label,
+      .field input:not(:placeholder-shown) ~ label {
+        top: -10px;
+        font-size: .75rem;
+        color: var(--leaf);
+      }
+
+      .field input:focus ~ .line,
+      .field textarea:focus ~ .line {
+        width: 100%;
+      }
+
+      .submit.btn {
+        width: 100%;
+        padding: 14px;
+        border-radius: 50px;
+        border: none;
+        background: linear-gradient(135deg, var(--leaf), #2e7d32);
+        color: #fff;
+        font-size: 1rem;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .submit.btn:hover {
+        transform: translateY(-2px);
+      }
+
+      .leaf {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: rgba(255,255,255,.4);
+        border-radius: 50%;
+        animation: float 2s infinite ease-in-out;
+        top: 50%;
+        left: 20%;
+      }
+
+      .status {
+        margin-top: 1rem;
+        text-align: center;
+        font-size: .9rem;
+        color: var(--leaf);
+      }
+
+      @keyframes growIn {
+        from { transform: scale(.85); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+
+      @keyframes float {
+        0% { transform: translateY(0); }
+        50% { transform: translateY(-6px); }
+        100% { transform: translateY(0); }
+      }
+
+      .side-bar {
+        position: fixed;
+        top: 0;
+        right: -50%;
+        height: 100vh;
+        z-index: 5000;
+        display: flex;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        width: max(250px, 25%);
+        background: var(--sidebar-bg);
+      }
+
+      .side-bar-content {
+        height: 100%;
+        width: 100%;
+        background: var(--sidebar-inner);
+      }
+
+      .arrow {
+        transition: all 0.3s;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .sub-trees {
+        padding: 0.25rem;
+        width: 100%;
+        height: 92%;
+        overflow: auto;
+      }
+
+      .sub-trees-form {
+        height: 20%;
+      }
+
+      .sub-tree {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: 0.5rem;
+        padding: 1rem;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--subtree-bg-start), var(--subtree-bg-end));
+        box-shadow: 0 6px 18px var(--shadow-soft);
+      }
+
+      .sub-tree .name {
+        grid-column: 1 / 2;
+        font-weight: 600;
+      }
+
+      .sub-tree .arrow {
+        grid-column: 2 / 3;
+        justify-self: end;
+      }
+
+      .sub-tree .desc {
+        grid-column: 1 / -1;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--text-soft);
+        overflow: hidden;
+        max-height: 0rem;
+        opacity: 0;
+        transition: all 0.3s;
+      }
+
+      .arrow.clicked {
+        transform: rotate(180deg);
+      }
+
+      .arrow.clicked ~ .desc {
+        max-height: 5rem;
+        opacity: 1;
+        overflow: auto;
+      }
+
+      .clickable {
+        cursor: pointer;
+      }
+
+    </style>
+    {% include 'components/nav.html' %}
+    <div class="side-bar">
+      <div class="side-bar-content">
+        <div class="sub-trees">
+
+        </div>
+
+        <form action="" class="sub-trees-form">
+          {% csrf_token %}
+          <button type = 'submit'>Submit</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="pc-container">
+      <div class="pc-content">
+        <div class="subtree-wrapper">
+          <form id="subtreeForm" class="subtree-card">
+            {% csrf_token %}
+            <h2 class="title">🌿 Create a Sub-Tree</h2>
+            <p class="subtitle">Extend the roots of your family</p>
+
+            <div class="field">
+              <input type="text" id="name" required name = 'name' />
+              <label>Sub-Tree Name</label>
+              <span class="line"></span>
+            </div>
+
+            <div class="field">
+              <textarea id="description" rows="4" name = 'desc'></textarea>
+              <label>Description (optional)</label>
+              <span class="line"></span>
+            </div>
+
+            <button type="submit" class="submit btn">
+              <span>Create Sub-Tree</span>
+              <div class="leaf"></div>
+            </button>
+
+            <p class="status" id="status"></p>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
+    <script src="{% get_static_prefix %}assets/js/script.js"></script>
+    <script src="{% get_static_prefix %}assets/js/theme.js"></script>
+    <script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
+    <script src='{% static "js/toggle_modes.js" %}' ></script>
+      
+    <script>
+      layout_change('light');
+    </script>
+      
+    <script>
+      layout_sidebar_change('light');
+    </script>
+      
+    <script>
+      change_box_container('false');
+    </script>
+    
+    <script>
+      layout_caption_change('true');
+    </script>
+      
+    <script>
+      layout_rtl_change('false');
+    </script>
+    
+    <script>
+      preset_change('preset-1');
+    </script>
+
+    {% comment %} <script>
+      
+      let container = document.querySelector('.side-bar-content')
+      
+      const value = {}
+      const values = []
+      function anon (){
+        let formdata = new FormData(form)
+        formdata.forEach((v,key) => {
+          if(key.includes('csrf')){
+            return
+          }
+          value[key] = v
+        })
+
+        console.log(value)
+        let div = document.createElement('div')
+        div.classList.add('sub-tree')
+        div.innerHTML = 
+        `
+          <div class="name">${value.name}</div>
+          <span class="arrow"><svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#1f1f1f"><path d="M480-345 240-585l56-56 184 183 184-183 56 56-240 240Z"/></svg></span>
+
+          <div class="desc">
+            ${value.desc}
+          </div>
+        `
+        let a = div.querySelector('.arrow')
+        a.onclick = () => {
+        a.classList.toggle('clicked')
+        }
+
+        container.querySelector('.sub-trees').prepend(div)
+
+        form.reset()
+      }
+      
+    </script> {% endcomment %}
+
+    <script>
+      const form = document.getElementById("subtreeForm");
+      const status = document.getElementById("status");
+      let url = '/api/create_sub_tree'
+      form.addEventListener("submit", async e => {
+        e.preventDefault();
+        status.textContent = "🌱 Planting your sub-tree...";
+        status.style.opacity = 1;
+
+        form.classList.add("pulse");
+        let formdata = new FormData(form)
+
+        let res = await fetch(url, {method:"POST", body:formdata})
+        let data = await res.json()
+
+        console.log(data)
+
+        if(res.ok){
+          setTimeout(() => {
+            status.textContent = "✅ Sub-Tree created successfully!";
+            form.reset();
+            form.classList.remove("pulse");
+          }, 1500);
+        } else{
+          setTimeout(() => {
+            status.textContent = '❌ Sub-Tree not created'
+            form.reset();
+            form.classList.remove("pulse");
+          }, 1500);
+        }
+
+      });
+    </script>
+
+  </body>
+  </html>

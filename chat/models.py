@@ -62,8 +62,8 @@ class Mes(models.Model):
 class File(models.Model):
   family = models.ForeignKey(Family, on_delete = models.CASCADE, null=True, related_name = 'files')
   chat = models.ForeignKey(Chat, on_delete = models.CASCADE, null = True, related_name = 'files')
-  name = models.CharField(blank = True, null = True)
-  path = models.FileField( upload_to='Files')
+  name = models.CharField(max_length=300, blank = True, null = True)
+  path = models.FileField(max_length=300, upload_to='Files')
   ext = models.CharField(max_length=50, null = True)
   type = models.CharField(max_length=50, null = True)
   # folder = models.ForeignKey(Folder, null = True, on_delete = models.CASCADE, related_name = 'files')

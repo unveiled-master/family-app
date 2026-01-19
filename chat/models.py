@@ -41,7 +41,7 @@ class Mes(models.Model):
   sender = models.ForeignKey(Member, related_name = 'sent_messages', on_delete=models.PROTECT, null = True)
   receiver = models.ForeignKey(Member, related_name = 'received_messages', on_delete=models.PROTECT, null=True)
   message = models.TextField(null = True, blank = True)
-  state = models.CharField(default = 'not delivered')
+  state = models.CharField(default = 'not delivered', max_length=100)
   type = models.CharField(max_length = 300, null = True, default = 'normal')
   
   #If message type = reply

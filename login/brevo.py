@@ -27,4 +27,7 @@ def send_brevo_email(template_id, to_email, to_name, params):
     }
 
     response = requests.post(url, json=data, headers=headers)
+    
+    print(response.status_code)
+    print('BODY, ', response.text)
     return response.status_code, response.text

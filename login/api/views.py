@@ -6,6 +6,7 @@ from django.core.files.base import ContentFile
 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework import status
 
 from login.api.serializers import *
 from login.brevo import send_brevo_email
@@ -168,7 +169,7 @@ def create_family(request):
       
     except Exception as e:
       print('Error, could not create family, ', e)
-      return Response({'success': False, 'message': f'Error, \n {str(e)}'})
+      return Response({'success': False, 'message': f'Error, \n {str(e)}'}, status=status.HTTP_502_BAD_GATEWAY)
     
   return Response({'type':'Alert', 'message': 'You have successfully created a family. Kindly check your email for a link to set up your admin profile.'})
 
@@ -195,4 +196,4 @@ def set_password(request, member_id):
     "member_id":member.member_id,
     "set_up":set_up_link
   })
-  return Response({'type':'Alert', 'message':'Successfully created link', 'set_up_link':set_up_link})
+  return Response({'success':True, 'message':'Successfully created link', 'set_up_link':set_up_link}, status=status.HTTP_200_OK)

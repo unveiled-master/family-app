@@ -26,5 +26,6 @@ def test_auth(request):
   if request.member:
     return HttpResponse(f"Logged in as: {request.member.name}")
   return HttpResponse("Not logged in")
+
 def create_family(request):
   return render_page(request, 'create_family.html')

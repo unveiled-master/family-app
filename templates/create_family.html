@@ -37,6 +37,9 @@
         let res = await fetch(url, {method:'post', body:formdata})
         let data = await res.json()
         console.log(data)
+        if (!res.ok){
+          console.error(data.message)
+        }
       } catch(e){
         console.error('Error, ', e)
       }

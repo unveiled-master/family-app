@@ -155,25 +155,20 @@ def create_family(request):
     try:
       family = Family.objects.create(name = family_name, description='description', link = uuid4())
       
+      
+      email_link = EmailLink.objects.create(email = email, type='admin-sign-up')
+      
+      
+      set_up = request.build_absolute_uri(reverse('admin-sign-up',args= [family.link, email_link.token ]))
+      
+      send_brevo_email(1, email, family.name, params={
+        "family_name":family.name,
+        "set_up":set_up
+      })
+      
     except Exception as e:
       print('Error, could not create family, ', e)
-  
-  if not family:
-    return Response({'type':'Error', 'message':'Cannot set family at this moment due to an error please try again'})
-  
-  try:
-    email_link = EmailLink.objects.create(email = email, type='admin-sign-up')
-    
-    
-    set_up = request.build_absolute_uri(reverse('admin-sign-up',args= [family.link, email_link.token ]))
-    
-    send_brevo_email(1, email, family.name, params={
-      "family_name":family.name,
-      "set_up":set_up
-    })
-  except Exception as e:
-    print('Error: ', e)
-    return Response({'type':'Error', 'message': 'Could not send email at this hour please wait a while or contact HQ'})
+      return Response({'success': False, 'message': f'Error, \n {str(e)}'})
     
   return Response({'type':'Alert', 'message': 'You have successfully created a family. Kindly check your email for a link to set up your admin profile.'})
 

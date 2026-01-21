@@ -9,6 +9,11 @@ def send_brevo_email(template_id, to_email, to_name, params):
         "content-type": "application/json",
         "api-key": settings.BREVO_API_KEY,
     }
+    
+    sender = {
+      "email": settings.DEFAULT_FROM_EMAIL,
+      "name": "Family App"
+    }
 
     data = {
         "templateId": template_id,

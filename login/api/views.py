@@ -1,17 +1,22 @@
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-from login.api.serializers import *
-from app_1.models import *
-from chat.models import Chat
 from django.contrib.auth.hashers import check_password
 from django.db import transaction
-from app_1.utils import send_email
-from PIL import Image
-from io import BytesIO
-from django.core.files.base import ContentFile
-from uuid import uuid4
 from django.urls import reverse
 from django.utils import timezone
+from django.core.files.base import ContentFile
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+from login.api.serializers import *
+from login.brevo import send_brevo_email
+
+from app_1.models import *
+
+from chat.models import Chat
+
+from PIL import Image
+from io import BytesIO
+from uuid import uuid4
 from datetime import timedelta
 
 def resize_image(image_file, max_width=500, max_height=500):
@@ -96,10 +101,18 @@ def sign_up(request,link, token):
   if member.permissions.is_admin:
     email_link_2 = EmailLink.objects.create(email = member.email)
     set_up = request.build_absolute_uri(reverse('set-password', args= [member.link, email_link_2.token]))
-    send_email('Admin Request', member.email, {"user": member, "family": family, "set_up": set_up}, "emails/email_1.html")
+    send_brevo_email(3, member.email, member.name, params={
+      "user_name":member.name,
+      "comapany_name":"Ran Inc",
+      "member_id":member.member_id,
+      "set_up":set_up
+    })
     return Response({'type':'Alert', 'message': 'Admin request recieved'})
   
-  send_email('Membership request', member.email, {"user": member,  "family": family}, "emails/hold_on.html")
+  send_brevo_email(4, member.email, member.name, params={
+    "family_name":family.name,
+    "user_name":member.name
+  })
   
   return Response({'type':'Alert', 'message': 'Membership recieved'})
 
@@ -154,7 +167,10 @@ def create_family(request):
     
     set_up = request.build_absolute_uri(reverse('admin-sign-up',args= [family.link, email_link.token ]))
     
-    send_email('Admin Profile Setup', email, {'family':family, 'set_up':set_up}, 'emails/admin-setup-email.html')
+    send_brevo_email(1, email, family.name, params={
+      "family_name":family.name,
+      "set_up":set_up
+    })
   except Exception as e:
     print('Error: ', e)
     return Response({'type':'Error', 'message': 'Could not send email at this hour please wait a while or contact HQ'})
@@ -177,5 +193,11 @@ def set_password(request, member_id):
   email_link = EmailLink.objects.create(email = member.email, type='set-password', expires_at = timezone.now() + timedelta(minutes = 10))
   
   set_up_link = request.build_absolute_uri(reverse('set-password', args =[member.link, email_link.token]))
-  send_email('Membership Accepted', member.email, {"user": member, "family": family, "set_up": set_up_link}, "emails/email_1.html")
+  
+  send_brevo_email(3, member.email, member.name, params={
+    "user_name":member.name,
+    "company_name":"Ran Inc",
+    "member_id":member.member_id,
+    "set_up":set_up_link
+  })
   return Response({'type':'Alert', 'message':'Successfully created link', 'set_up_link':set_up_link})

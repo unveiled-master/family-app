@@ -1,12 +1,17 @@
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-from app_1.api.serializers import *
-from app_1.models import *
-from app_1.views import *
 from django.urls import reverse
 from django.db import transaction
 from django.db.models import Q
-from app_1.utils import boolify, send_email
+
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+
+from app_1.api.serializers import *
+from app_1.models import *
+from app_1.views import *
+from app_1.utils import boolify
+
+from login.brevo import send_brevo_email
+
 import uuid
 
 
@@ -69,7 +74,13 @@ def approve_requests(request):
         
         
         set_up = request.build_absolute_uri(reverse('set-password', args=[re.link, email_link.token]))
-        send_email('Set Password', re.email, {'set_up': set_up}, 'emails/email_1.html')
+        
+        send_brevo_email(3, re.email, re.name, params={
+          "user_name":re.name,
+          "company_name":"Ran Inc",
+          "member_id": re.member_id,
+          "set_up":set_up
+        })
   except Exception as e:
     return Response({'type':'Error', 'message':str(e)})
       

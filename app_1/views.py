@@ -1,17 +1,13 @@
 from django.shortcuts import render, redirect
-from .models import *
-from login.decorators import login_required
-import uuid
-from django.contrib.auth.tokens import default_token_generator
-from django.utils.http import urlsafe_base64_encode
-from django.utils.encoding import force_bytes
-from .utils import send_email
-import datetime
-from django.contrib.auth.hashers import make_password
 from django.http import HttpResponse
-from login.api.views import resize_image
+
+from .models import *
+
+from login.decorators import login_required
 from login.utils import render_page
 # Create your views here.
+
+import datetime
 
 def sign_up(request, link, token):
   if not token:
@@ -85,6 +81,8 @@ def set_password(request,link, token):
     r = request.POST
     pass_1 = r.get('pass-1')
     pass_2 = r.get('pass-2')
+    if not pass_1 or not pass_2:
+      return redirect('set-password')
     if pass_1 != pass_2:
       return redirect('set-password')
     member.set_member_password(pass_1)

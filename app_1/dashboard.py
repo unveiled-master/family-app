@@ -1,11 +1,15 @@
 from .models import *
 from django.shortcuts import render, redirect
-from login.decorators import login_required, admin_login_required
-from django.urls import reverse 
-from app_1.utils import send_email
 from django.http import HttpResponse
+from django.urls import reverse 
+from django.db import transaction
+
+from login.decorators import login_required, admin_login_required
 from login.utils import render_page
+from login.brevo import send_brevo_email
+
 from app_1.utils import boolify
+
 import uuid
 
 @login_required
@@ -58,44 +62,42 @@ def create_member(request):
   if request.method == "POST":
     r = request.POST
     f = request.FILES
-    member = Member.objects.create(
-      family=family,
-      first_name=r.get("first_name", "").strip(),
-      last_name=r.get("last_name", "").strip(),
-      other_names=r.get("other_names", "").strip(),
-      gender=r.get("gender"),
-      date_of_birth=r.get("date_of_birth"),
-      address=r.get("address"),
-      phone_number=r.get("phone_number"),
-      email=r.get("email"),
-      education=r.get("education"),
-      occupation=r.get("occupation"),
-      marital_status=r.get("marital_status"),
-      picture=f.get("picture"),
-    )
-    try:
-      subtree = SubTree.objects.get(id = r.get('subtree'))
-      member.subtree = subtree
-    except Exception as e:
-      print('Error, ', e)
-    member.link = uuid.uuid4()
-    member.save()
-    
-    perm = r.get('can_use_admin_system')
-    if perm:
-      member.permissions = Permissions.objects.create(can_use_admin_system = boolify())
-      member.save()
-    
-    set_up_link = request.build_absolute_uri(reverse("set_password", args=[member.link]))
-    
-    send_email(
-      member.email, 
-      'Awidi Co.', 
-      {"user": member.name, 'set_up_link': set_up_link, "company_name": 'Awidi Co.'}, 
-      "emails/email_1.html"
-    )
+    with transaction.atomic():
+      member = Member.objects.create(
+        family=family,
+        first_name=r.get("first_name", "").strip(),
+        last_name=r.get("last_name", "").strip(),
+        other_names=r.get("other_names", "").strip(),
+        gender=r.get("gender"),
+        date_of_birth=r.get("date_of_birth"),
+        address=r.get("address"),
+        phone_number=r.get("phone_number"),
+        email=r.get("email"),
+        education=r.get("education"),
+        occupation=r.get("occupation"),
+        marital_status=r.get("marital_status"),
+        picture=f.get("picture"),
+      )
+      
+      member.link = uuid.uuid4()
+      member.is_accepted = True
+      member.save(update_fields = ['link', 'is_accepted'])
+      
+      perm = r.get('can_use_admin_system')
+      if perm:
+        member.permissions = Permissions.objects.create(can_use_admin_system = boolify())
+        member.save()
+      
+      set_up_link = request.build_absolute_uri(reverse("set_password", args=[member.link]))
+      
+      send_brevo_email(3, member.email, member.name, params={
+        "user_name":member.name,
+        "company_name": 'Ran Inc',
+        "member_id":member.member_id,
+        "set_up": set_up_link
+      })
 
-    member.save()
+      member.save()
     return redirect('create_member')
   return render_page(request, 'dashboard/create_member.html')
 
@@ -191,7 +193,11 @@ def broadcast_signup(request):
       try:
         email_link = EmailLink.objects.create(email = email, type='sign-up')
         set_up = request.build_absolute_uri(reverse("sign_up", args=[family.link, email_link.token]))
-        send_email('Sign Up', email, {'family':family, 'set_up':set_up}, 'emails/broad_cast_signup.html')
+        send_brevo_email(2, to_email=email, to_name=email, params={
+          "family_name": family.name,
+          "set_up":set_up,
+          "company_name":"Ran Inc"
+        })
         sent += 1
       except Exception as e:
         print(f'Error, email {email} failed', e)

@@ -5,6 +5,8 @@ from django.http import HttpResponse
 from .utils import render_page
 
 def login(request):
+  if request.session.get('member_id'):
+    return redirect('dashboard')
   if request.method == 'POST':
     r = request.POST
     id = r.get('id')

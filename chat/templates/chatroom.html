@@ -34,6 +34,7 @@
       display: flex;
       flex-direction: column;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
     }
 
     /* ================= HEADER ================= */
@@ -103,6 +104,10 @@
       list-style: none;
       margin: 0;
       padding: 0;
+      display: flex;
+      flex-flow: column nowrap;
+      height: 100%;
+      overflow: auto;
     }
 
     .family-member {
@@ -192,7 +197,7 @@
         </div>
       </div>
       <nav class="family-members">
-        <ul>
+        <ul class='family-members-list'>
           {% for chat in chats %}
           <li class= 'family-member clickable' data-link = '{{chat.link}}' >
             <div class="description clickable">
@@ -220,10 +225,56 @@
       @media (max-width: 500px){
         #iframe{display: none;}
       }
+
+      .family-member{
+        transform: translateX(0);
+        transition: transform 1s linear, height 1s linear;
+        height: 10%;
+        overflow: hidden;
+      }
+
+      .disapear{
+        transform: translateX(-100%);
+        height: 0;
+      }
+
+      .clone{
+        transform: translateX(-100%);
+        height: 0;
+      }
     </style>
 
     <script>
-      let fms = document.querySelectorAll('.family-member')
+      let fms = Array.from(document.querySelectorAll('.family-member'))
+      let family_members_list = document.querySelector('.family-members-list')
+      let search_chats_input = document.querySelector('#search_chats')
+      let last_link = ''
+
+      window.moveChatToTop = (link) => {
+        try{
+          if (link === last_link) return
+          console.log('Moved to top')
+          let fm = fms.find(e => e.getAttribute('data-link') === link)
+          let clone = fm.cloneNode(true)
+          clone.classList.add('clone')
+          fm.classList.add('disapear')
+          family_members_list.prepend(clone)
+          setTimeout(() => {fm.remove()}, 1200)
+          setTimeout(() => {clone.classList.remove('clone')}, 200)
+          last_link = link
+        } catch (e) {
+          console.error('Error: \n', e)
+        }
+      }
+
+      search_chats_input.addEventListener('input', e => {
+        let search = e.target.value.toLowerCase()
+        console.log(search)
+        let results = Array.from(fms).filter(fm => fm.querySelector('.name').textContent.toLowerCase().includes(search))
+        family_members_list.innerHTML = ''
+        results.forEach(result => family_members_list.prepend(result))
+      })
+
       let iframe = document.getElementById('iframe')
       fms.forEach(fm => {
         let link = fm.getAttribute('data-link')

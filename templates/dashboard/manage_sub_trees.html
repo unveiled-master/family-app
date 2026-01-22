@@ -42,7 +42,7 @@
           <tbody>
             
             {% for s in subtrees %}
-              <tr>
+              <tr id="{{s.name}}" class='subtree-details'>
                 <td>{{forloop.counter}}</td>
                 <td>{{s.name}}</td>
                 <td>{{s.members.all.count|default:'0'}}</td>
@@ -61,8 +61,48 @@
     </div>
   </div>
 
+  
+  <div class="hidden">
+    {% for s in subtrees %} 
+
+      <div id='{{s.name}}' class="modal-content subtree_members_content">
+        <table class="members-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Member Id</th>
+              <th>Address</th>
+              <th>Email</th>
+              <th>Contact</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            
+            {% for member in s.members.all %}
+            <tr>
+              <td>{{member.name}}</td>
+              <td>{{member.member_id}}</td>
+              <td>{{member.address}}</td>
+              <td>{{member.email}}</td>
+              <td>{{member.phone_number}}</td>
+            </tr>
+            {% endfor %}
+              
+          </tbody>
+        </table>
+      </div>
+      
+    {% endfor %}
+  </div>
+    
+
 
 <style>
+  .hidden{display: none;}
+table thead th{
+  white-space: nowrap;
+}
 .classy-btn {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
@@ -192,8 +232,20 @@
       transition: scale 0.3s linear;
     }
 
+    .add-member{
+      z-index: 3;
+      }
+
+    table tr{
+      z-index: 1;
+    }
+
     #members-to-append .submit-btn:hover{
       scale: 1.005;
+    }
+
+    .subtree-details{
+      cursor: pointer;
     }
 
   </style>
@@ -375,6 +427,19 @@
   .add-to-subtree.active{
     visibility: visible;
   }
+
+  .no-scroll{
+    overflow: hidden;
+  }
+
+  .modal-content{
+    width: max(65%, 280px);
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0px 0px 20px #3434341a;
+    padding: 1rem;
+    overflow-x: auto;
+  }
 </style>
 
   <script>
@@ -401,6 +466,22 @@
     })
   </script>
 
+  <script>
+  let subtree_details = Array.from(document.querySelectorAll('.subtree-details'))
+  let subtree_members_contents = Array.from(document.querySelectorAll('.subtree_members_content'))
+
+  subtree_details.forEach(subtree_detail => {
+    subtree_detail.addEventListener('click', e => {
+      if(e.target.classList.contains('add-member') || e.target.classList.contains('btn-text')) return
+      console.log(e.target)
+      let subtree_members_content = subtree_members_contents.find(e => e.id = subtree_detail.id)
+      my_modal.appendChild(subtree_members_content)
+      my_modal.classList.add('active')
+
+    })
+  })
+</script>
+
 <script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
 <script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
 <script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
@@ -415,6 +496,14 @@
 <script src = '{% static "assets/js/dataTables.js" %}'></script>
 
 <script>$(document).ready(function() {$('#Tab1').DataTable({paging: true,searching: true,order: [[0, 'desc']],info: true })})</script>
+<script>
+  let tables = document.querySelectorAll('.members-table')
+
+  tables.forEach(table => {
+    $(document).ready(function() {$('.members-table').DataTable({paging: true,searching: true,order: [[0, 'desc']],info: true })})
+  })
+
+</script>
 <script>search_db()</script>
 
 <script>

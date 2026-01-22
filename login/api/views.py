@@ -77,7 +77,7 @@ def sign_up(request,link, token):
       member.permissions = permissions
       member.is_accepted = True
       
-      member.save(update_fields=['permissions', 'is_acccepted'])
+      member.save(update_fields=['permissions', 'is_accepted'])
     else:
       permissions = Permissions.objects.create()
       chat = Chat.objects.get(family = family, is_main_family_group_chat = True)

@@ -100,5 +100,3 @@ def set_password(request,link, token):
 def check_email(request):
   return render(request, 'check_your_email.html')
 
-from django.contrib.auth.models import User
-User.objects.create_superuser("admin", "admin@email.com", "password")

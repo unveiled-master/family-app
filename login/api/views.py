@@ -72,16 +72,15 @@ def sign_up(request,link, token):
     
     if 'admin' in request.META.get('HTTP_REFERER'):
       permissions = Permissions.objects.create(is_admin = True)
-      chat = Chat.objects.create(is_group = True, admin = member, main_family_group_chat = True)
+      chat = Chat.objects.create(is_group = True, family=family, admin = member, is_main_family_group_chat = True, name=f'{family.name} and Allied Families')
       chat.users.add(member)
-      
       member.permissions = permissions
       member.was_requested = True
       
       member.save(update_fields=['permissions', 'was_reuqested'])
     else:
       permissions = Permissions.objects.create()
-      chat = Chat.objects.get(family = family, is_main_family_group_chat = True, name = f'{family.name} and Allied Families Group')
+      chat = Chat.objects.get(family = family, is_main_family_group_chat = True)
       chat.users.add(member)
       member.permissions = permissions
       member.status = 'request'
@@ -99,16 +98,16 @@ def sign_up(request,link, token):
       except Exception as e:
         print('There was an error with the photo you uploaded, ', e)
     
-  if member.permissions.is_admin:
-    email_link_2 = EmailLink.objects.create(email = member.email)
-    set_up = request.build_absolute_uri(reverse('set-password', args= [member.link, email_link_2.token]))
-    send_brevo_email(3, member.email, member.name, params={
-      "user_name":member.name,
-      "comapany_name":"Ran Inc",
-      "member_id":member.member_id,
-      "set_up":set_up
-    })
-    return Response({'type':'Alert', 'message': 'Admin request recieved'})
+    if member.permissions.is_admin:
+      email_link_2 = EmailLink.objects.create(email = member.email)
+      set_up = request.build_absolute_uri(reverse('set-password', args= [member.link, email_link_2.token]))
+      send_brevo_email(3, member.email, member.name, params={
+        "user_name":member.name,
+        "comapany_name":"Ran Inc",
+        "member_id":member.member_id,
+        "set_up":set_up
+      })
+      return Response({'type':'Alert', 'message': 'Admin request recieved'})
   
   send_brevo_email(4, member.email, member.name, params={
     "family_name":family.name,

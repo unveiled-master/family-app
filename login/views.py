@@ -3,11 +3,8 @@ from django.contrib.auth.hashers import check_password
 from app_1.models import Member
 from django.http import HttpResponse
 from .utils import render_page
-from django.contrib.auth.models import User
+
 def login(request):
-  
-  User.objects.create_superuser("admin", "admin@email.com", "password")
-  
   if request.method == 'POST':
     r = request.POST
     id = r.get('id')

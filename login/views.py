@@ -11,7 +11,6 @@ def login(request):
     r = request.POST
     id = r.get('id')
     password = r.get('password')
-    alerts = [] 
     
     member = Member.objects.filter(member_id = id).first()
     

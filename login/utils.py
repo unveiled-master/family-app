@@ -13,8 +13,8 @@ def render_page(request, temp, context = None,):
 
 def log_user_in(request, user):
   try:
-    request.session['member_id'] = user.id
-    request.session.cycle_key 
+    request.session['member_id'] = user.member_id
+    request.session.cycle_key() 
     return True
   except Exception as e:
     print('Error: \n', str(e))

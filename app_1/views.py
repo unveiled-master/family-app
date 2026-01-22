@@ -59,7 +59,11 @@ def home(request):
 def set_password(request,link, token):
   if not token:
     return HttpResponse('Token not found, contact Tech Support ')
-  member = Member.objects.get(link = link)
+  
+  member = Member.objects.filter(link = link).first()
+  if not member:
+    return HttpResponse('User not found')
+  
   member.is_active = True
   member.save(update_fields=['is_active'])
   email_link = EmailLink.objects.filter(token = token).first()
@@ -69,22 +73,22 @@ def set_password(request,link, token):
   if email_link.used:
     return render(request, 'utils/email_link_used.html')
 
-  if email_link.is_expired():
-    return render(request, 'utils/email_link_expired.html')
+  # if email_link.is_expired():
+  #   return render(request, 'utils/email_link_expired.html')
 
   if request.method == 'POST':
     if email_link.used:
       return render(request, 'utils/email_link_used.html')
-    if email_link.is_expired():
-      return render(request, 'utils/email_link_expired.html')
+    # if email_link.is_expired():
+    #   return render(request, 'utils/email_link_expired.html')
 
     r = request.POST
     pass_1 = r.get('pass-1')
     pass_2 = r.get('pass-2')
     if not pass_1 or not pass_2:
-      return redirect('set-password')
+      return redirect('set-password', member.link, email_link.token)
     if pass_1 != pass_2:
-      return redirect('set-password')
+      return redirect('set-password', member.link ,email_link.token)
     member.set_member_password(pass_1)
     email_link.used = True
     email_link.save(update_fields = ['used'])

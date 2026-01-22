@@ -4,7 +4,7 @@ from django.http import HttpResponse
 from .models import *
 
 from login.decorators import login_required
-from login.utils import render_page
+from login.utils import render_page, log_user_in
 # Create your views here.
 
 import datetime
@@ -96,7 +96,7 @@ def set_password(request,link, token):
     member.is_active = True
     member.status = 'verified'
     member.save(update_fields = ['is_active', 'status'])
-    member.login(request)
+    log_user_in(request, member)
 
     return redirect('dashboard')
   return render_page(request, 'set-password.html')

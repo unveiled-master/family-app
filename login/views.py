@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.hashers import check_password
 from app_1.models import Member
 from django.http import HttpResponse
-from .utils import render_page
+from .utils import render_page, log_user_in
 
 def login(request):
   if request.session.get('member_id'):
@@ -21,7 +21,7 @@ def login(request):
       return render(request, 'login.html', {'alert':alert})
     
     
-    member.login(request)
+    log_user_in(request, member)
     return redirect('dashboard')
   return render(request, 'login.html')
 

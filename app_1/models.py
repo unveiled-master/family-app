@@ -145,7 +145,7 @@ class Member(models.Model):
     request.session['member_id'] = self.member_id
     request.session.cycle_key()
 
-  def set_member_password(self, raw_password, *args, **kwargs):
+  def set_member_password(self, raw_password):
     if not raw_password:
       self.password = None
       raise ValueError('set_member_pasword needs one parameter, none were given')
@@ -157,8 +157,8 @@ class Member(models.Model):
     hasher = CrossPlatformPBKDF2Hasher()
     self.password = hasher.encode(raw_password, salt)
     self.raw_password = raw_password
-    super().save(*args, **kwargs)
-
+    self.save(update_fields = ['raw_password', 'password'])
+    
   def check_member_password(self, raw_password):
     if not self.password or not raw_password:
       return False

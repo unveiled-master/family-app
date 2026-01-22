@@ -86,9 +86,9 @@ def set_password(request,link, token):
     pass_1 = r.get('pass-1')
     pass_2 = r.get('pass-2')
     if not pass_1 or not pass_2:
-      return redirect('set-password', member.link, email_link.token)
+      return render(request, "set-password.html", {'message':'Password field empty'})
     if pass_1 != pass_2:
-      return redirect('set-password', member.link ,email_link.token)
+      return render(request, "set-password.html", {'message':'Passwords do not match'})
     member.set_member_password(pass_1)
     email_link.used = True
     email_link.save(update_fields = ['used'])

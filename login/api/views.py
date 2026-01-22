@@ -149,9 +149,8 @@ def create_family(request):
   email = r.get('email')
   
   if family_name.strip() == '' or description.strip() == '' or email.strip() == '' or not '@' in email:
-    return Response({'type': 'Error', 'message':'Kindly fill in all required fields properly'})
+    return Response({'success': False, 'message':'Kindly fill in all required fields properly'}, status=status.HTTP_400_BAD_REQUEST)
   
-  family = None
   with transaction.atomic():
     try:
       family = Family.objects.create(name = family_name, description='description', link = uuid4())

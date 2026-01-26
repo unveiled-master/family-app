@@ -20,13 +20,6 @@ from io import BytesIO
 from uuid import uuid4
 from datetime import timedelta
 
-from django.contrib.auth.models import User
-User.objects.create_superuser(
-  username="admin",
-  email="randyawidi10@gmail.com",
-  password="password"
-)
-
 def resize_image(image_file, max_width=500, max_height=500):
   """
   Resize the image while keeping aspect ratio.

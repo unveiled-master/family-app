@@ -30,7 +30,8 @@ DEBUG = False
 
 ALLOWED_HOSTS = ['*']
 
-print(os.environ.get('DATABASE_URL'))
+print("DATABASE_URL: ", os.environ.get('DATABASE_URL'))
+print("HELLO")
 
 
 # Application definition

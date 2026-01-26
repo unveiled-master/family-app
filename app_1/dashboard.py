@@ -293,7 +293,7 @@ def membership_requests(request):
     return HttpResponse('You are not allowed access to this page')
   members = family.members.all()
   total_requests = members.filter(was_requested = True)
-  approved = total_requests.filter(is_accepted = True) 
+  approved = total_requests.filter(is_accepted = True, was_requested=True) 
   rejected = total_requests.filter(is_rejected = False)
   
   pending = total_requests.filter(is_accepted = False, is_rejected = False) 

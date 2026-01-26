@@ -627,7 +627,7 @@
         <div class="membership_requests">
           <div class="content">
 
-            {% for request in requests %}
+            {% for request in pending %}
               <div class="card request" data-id='{{request.id}}'>
                 <img src="{{request.picture.url}}" alt="" class="request-img clickable" data-id='{{request.id}}'>
                 <div class="request-info">

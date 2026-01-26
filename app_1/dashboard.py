@@ -295,11 +295,12 @@ def membership_requests(request):
   total_requests = members.filter(was_requested = True)
   approved = total_requests.filter(is_accepted = True) 
   rejected = total_requests.filter(is_rejected = False)
+  
   pending = total_requests.filter(is_accepted = False, is_rejected = False) 
    
   
-  requests = family.members.filter(is_active = False, status = 'request',)
-  context = {'requests': requests,'approved': approved,'rejected': rejected,'pending': pending, 'total_requests':total_requests}
+  #requests = family.members.filter(is_active = False, status = 'request',)
+  context = {'approved': approved,'rejected': rejected,'pending': pending, 'total_requests':total_requests}
   return render_page(request, 'dashboard/membership_requests.html', context)
 
 @login_required

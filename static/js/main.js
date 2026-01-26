@@ -21,3 +21,5 @@ const display_message = (res) => {
   setTimeout(() => {message_container.classList.add('shown'); message_loader.classList.add('go')}, 400)
   setTimeout(() => {message_container.classList.remove('shown'); message_container.remove()}, 5000)
 }
+
+console.log("MAIN JS Loaded")

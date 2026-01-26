@@ -261,73 +261,7 @@
       </form>
     </div>
   </div>
-  <style>
-    .message-container{
-      position: fixed;
-      top: 5%;
-      left: -1000px;
-      background: white;
-      display: flex;
-      flex-flow: column nowrap;
-      border-radius: 5px;
-      transition: left 0.4s linear;
-    }
-
-    .message-container.error{
-      color: #df4848;
-    }
-
-    .message-container.error .loader{
-      background: #df4848;
-    }
-
-    .message{
-      position: relative;
-      display: flex;
-      flex-flow: column nowrap;
-    }
-
-    .message .content{
-      padding: 1rem;
-    }
-
-    .loader{
-      position: absolute;
-      bottom: 0;
-      height: 3px;
-      border-radius: 1px;
-      width: 100%;
-      transition: width 4.5s linear;
-    }
-
-    .loader.go{
-      width: 0;
-    }
-
-    .message-container.shown{
-      left: 2%;
-    }
-  </style>
-  <div class="message-container error">
-    <div class='message'>
-      <p class="content"></p>
-      <div class="loader"></div>
-    </div>
-  </div>
-
-  <script>
-    let message = '{{alert.message|escapejs}}'
-    console.error(message)
-    if(message){
-      let message_container = document.querySelector('.message-container')
-      let message_content = message_container.querySelector('.content')
-      let message_loader = message_container.querySelector('.loader')
-      message_content.textContent = message
-      setTimeout(() => {message_container.classList.add('shown'); message_loader.classList.add('go')}, 400)
-      setTimeout(() => {message_container.classList.remove('shown')}, 5000)
-    }
-
-  </script>
+  
   <script>
 
     document.querySelectorAll('.option').forEach(btn => {

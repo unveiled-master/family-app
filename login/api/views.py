@@ -13,7 +13,7 @@ from login.brevo import send_brevo_email
 
 from app_1.models import *
 
-from chat.models import Chat
+from chat.models import *
 
 from PIL import Image
 from io import BytesIO
@@ -73,6 +73,7 @@ def sign_up(request,link, token):
     if 'admin' in request.META.get('HTTP_REFERER'):
       permissions = Permissions.objects.create(is_admin = True)
       chat = Chat.objects.create(is_group = True, family=family, admin = member, is_main_family_group_chat = True, name=f'{family.name} and Allied Families')
+      mes = Mes.objects.create(chat = chat, type='system', message='Welcome to the family')
       chat.users.add(member)
       member.permissions = permissions
       member.is_accepted = True

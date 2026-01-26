@@ -29,11 +29,15 @@ urlpatterns = [
   path('dashboard/membership_requests', dashboard.membership_requests, name = 'membership_requests'),
   path('dashboard/broadcast_signup', dashboard.broadcast_signup, name = 'broadcast_signup'),
   
+  
   path('auth/create-family', login_views.create_family, name ='create-family'),
   path('admin-sign-up/<str:link>/<str:token>', views.admin_sign_up, name ='admin-sign-up'),
   
   
   path('dashboard/user/set_relationships', dashboard.set_relationships, name = 'set_relationships'),
+  path('dashboard/manage_relationships', dashboard.manage_relationships, name = 'manage_relationships'),
+  path('dashboard/my_relationships', dashboard.my_relationships, name = 'my_relationships'),
+  
   path('check-email', views.check_email, name='check_email'),
   
   path('api/', include('app_1.api.urls')),

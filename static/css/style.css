@@ -1,0 +1,55 @@
+.message-container{
+  z-index: 3000;
+  position: fixed;
+  top: 5%;
+  left: -1000px;
+  background: white;
+  display: flex;
+  flex-flow: column nowrap;
+  border-radius: 5px;
+  transition: left 0.4s linear;
+}
+
+.message-container.successFalse{
+  color: #df4848;
+}
+
+.message-container.successFalse .message-loader{
+  background: #df4848;
+}
+
+.message-container.successTrue{
+  color: #70df48;
+}
+
+.message-container.successTrue .message-loader{
+  background: #35ed28;
+}
+
+.message{
+  position: relative;
+  display: flex;
+  flex-flow: column nowrap;
+}
+
+.message .message-content{
+  padding: 1rem;
+  margin: 0;
+}
+
+.message-loader{
+  position: absolute;
+  bottom: 0;
+  height: 3px;
+  border-radius: 1px;
+  width: 100%;
+  transition: width 4.5s linear;
+}
+
+.message-loader.go{
+  width: 0;
+}
+
+.message-container.shown{
+  left: 2%;
+}

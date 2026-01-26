@@ -64,7 +64,9 @@ class Permissions(models.Model):
   can_activate_links = models.BooleanField(default = False)
   
   can_append_members_to_subtrees = models.BooleanField(default = False)
-
+  can_manage_relationships = models.BooleanField(default = False)
+  can_set_relationships = models.BooleanField(default = False)
+  
   def save(self, *args, **kwargs):
     if self.is_admin:
       self.can_use_admin_system = True
@@ -88,6 +90,9 @@ class Permissions(models.Model):
       self.can_activate_links = True
       
       self.can_append_members_to_subtrees = True
+      
+      self.can_manage_relationships = True
+      self.can_set_relationships = True
     super().save(*args, **kwargs)
 
 
@@ -265,3 +270,10 @@ class Relationship(models.Model):
   description = models.TextField(null = True, blank = True)
   user = models.ForeignKey(Member, null = True, blank = True, related_name = 'relationships', on_delete=models.PROTECT)
   family_member = models.ForeignKey(Member, null = True, blank = True, on_delete=models.PROTECT)
+  # class Meta:
+  #   unique_together = [['family', 'user', 'family_member', 'name']]
+
+class Notification(models.Model):
+  user_to = models.ForeignKey(Member, on_delete=models.CASCADE, related_name='notifications')
+  content = models.TextField()
+  created = models.DateTimeField(auto_now_add=True)

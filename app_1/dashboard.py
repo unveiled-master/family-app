@@ -77,28 +77,19 @@ def create_member(request):
         occupation=r.get("occupation"),
         marital_status=r.get("marital_status"),
         picture=f.get("picture"),
+        link = str(uuid.uuid4()),
+        is_accepted = True
       )
       
-      member.link = uuid.uuid4()
-      member.is_accepted = True
-      member.save(update_fields = ['link', 'is_accepted'])
+      # set_up_link = request.build_absolute_uri(reverse("set_password", args=[member.link]))
       
-      perm = r.get('can_use_admin_system')
-      if perm:
-        member.permissions = Permissions.objects.create(can_use_admin_system = boolify())
-        member.save()
-      
-      set_up_link = request.build_absolute_uri(reverse("set_password", args=[member.link]))
-      
-      send_brevo_email(3, member.email, member.name, params={
-        "user_name":member.name,
-        "company_name": 'Ran Inc',
-        "member_id":member.member_id,
-        "set_up": set_up_link
-      })
-
-      member.save()
-    return redirect('create_member')
+      # send_brevo_email(3, member.email, member.name, params={
+      #   "user_name":member.name,
+      #   "company_name": 'Ran Inc',
+      #   "member_id":member.member_id,
+      #   "set_up": set_up_link
+      # })
+    return render_page(request, 'dashboard/create_member.html', {'res':{'success':True, 'message':'Member successsfully created'}})
   return render_page(request, 'dashboard/create_member.html')
 
 @login_required
@@ -127,21 +118,170 @@ def member_detail(request, member_id):
   context = {"member": member}
   return render_page(request, "dashboard/member_details.html", context)
 
+# SECTION USED TO SET RELATIONSHIPS AND INVERSE RALATIONSHIPS
+RELATIONSHIP_MAP = {
+  'GrandParent':'GrandChild',
+  'GrandChild': 'GrandParent',
+  
+  'Parent':'Child',
+  'Child': 'Parent',
+  
+  'Step-Parent': 'Step-Child',
+  'Step-Child': 'Step-Parent',
+  
+  'Aunt': 'nephew/niece',
+  'Uncle': 'nephew/niece',
+  
+  'Nephew': 'aunt/uncle',
+  'Niece': 'aunt/uncle',
+  
+  'Spouse':'Spouse',
+  'Cousin': 'Cousin',
+  'Sibling': 'Sibling',
+}
+
+GENDER_RULES = {
+    'Aunt': 'female',
+    'Niece': 'female',
+    'Uncle': 'male',
+    'Nephew': 'male',
+}
+
+def resolve_inverse_relationship(name, member_gender, fam_gender):
+  inverse = RELATIONSHIP_MAP.get(name)
+
+  if inverse == 'aunt/uncle':
+    return 'Uncle' if member_gender == 'male' else 'Aunt'
+
+  if inverse == 'nephew/niece':
+    return 'Nephew' if fam_gender == 'male' else 'Niece'
+
+  return inverse
+
+  
 @login_required
 def set_relationships(request):
   member = request.member
   family = request.family
-  members = family.members.all()
-  if request.method == 'POST':
-    r = request.POST
-    names = r.getlist('name')[1:]
-    persons = r.getlist('person')[1:]
+  members = family.members.all().exclude(member_id = member.member_id)
+  perms = request.perms
+  
+  if request.method != 'POST':
+    return render_page(request, 'dashboard/set_relationships.html', {'members': members})
+  
+  if not perms.can_set_relationships:
+    return render(request, 'error_pages/401.html')
+
+  r = request.POST
+  names = r.getlist('name')
+  persons = r.getlist('person')
+  
+  if not names or not persons:
+    return render_page(request, '...', {
+      'res': {'success': False, 'message': 'No relationships provided'}
+    })
+
+  if len(names) != len(persons):
+    return render_page(request, '...', {
+      'res': {'success': False, 'message': 'Invalid form data'}
+    })
+
+  if len(names) > 100:
+    return render_page(request, '...', {
+      'res': {'success': False, 'message': 'Too many relationships at once'}
+    })
+  
+  family_members = { #Creates a key value pair(member_id:member) for family members you want to set relationships with.
+      str(m.member_id): m
+      for m in Member.objects.filter(family=family, member_id__in = persons)
+    }
     
+  relationships_to_create = []
+  
+  existing_relationships = set( #Checks for existing relationships between users and stores them as a tuple(member_id, name)
+    Relationship.objects.filter(
+        family=family,
+        user=member
+    ).values_list('family_member_id', 'name')
+  )
+  
+  skipped_duplicates = []
+  
+  with transaction.atomic():
     for name, person in zip(names, persons):
-      fam = Member.objects.get(family = family, member_id = person.split('_')[1])
-      relationship = Relationship.objects.create(family = family, name = name, description = name, user = member, family_member = fam)
-  context = {'members':members}
+      if person == member.member_id:
+        print('Member added him/herself as a relationship')
+        continue
+      
+      fam = family_members.get(person)
+      
+      if not fam:
+        message = 'Family member not found'
+        return render_page(request, 'dashboard/set_relationships.html', {'res':{'success':False, 'message': message}, 'members':members})
+      
+      if (person, name) in existing_relationships:
+        print('Existing relationships', {er for er in existing_relationships})
+        skipped_duplicates.append({
+            'relationship': name,
+            'member': fam.name,
+            'member_id': person
+          }
+        )
+        continue
+      
+      required_gender = GENDER_RULES.get(name)
+      #Validate Uncs and Aunts as Male and Female respectively
+      if required_gender and fam.gender.lower() != required_gender:
+        message = f"Your {name} cannot be a {fam.gender}"
+        print('Gender mismatch for aunt/uncle, neohew/niece')
+        return render_page(request, 'dashboard/set_relationships.html', {'res':{'success':False, 'message': message}, 'members':members})
+      
+      inverse = resolve_inverse_relationship(name, member.gender.lower(), fam.gender.lower())
+      
+      if not inverse:
+        print(f'An inverse does not exist for {name}')
+        return render_page(request, 'dashboard/set_relationships.html', {'res': {'success': False, 'message': 'Invalid relationship'},'members': members})
+      
+      relationships_to_create.extend([
+        Relationship(
+          name=name,
+          user=member,
+          family=family,
+          family_member=fam
+        ),
+        Relationship(
+          name=inverse,
+          user=fam,
+          family=family,
+          family_member=member
+        )
+      ])
+      
+    Relationship.objects.bulk_create(relationships_to_create, batch_size=500)
+    created_count = len(relationships_to_create) // 2
+    if created_count == 0 and skipped_duplicates:
+      message = f'0 Relationships created with {len(skipped_duplicates)} skipped duplicates'
+      success = False
+    elif created_count == 0:
+      message = 'Could not create relationships'
+      success = False
+    elif created_count>0 and skipped_duplicates:
+      message = f"Successfully created {created_count} relationship{'s' if created_count>1 else ''} with {len(skipped_duplicates)} skipped duplicate{'s' if len(skipped_duplicates)>1 else ''}"
+      success = True
+    elif created_count > 0:
+      message = f"Successfully created {created_count} relationship{'s' if created_count>1 else ''}"
+      success = True
+    
+    else:
+      message = 'No relationships created'
+      
+  context = {'res':{'success':success, 'message': message, 'skipped_duplicates':skipped_duplicates}, 'members':members}
+  
   return render_page(request, 'dashboard/set_relationships.html', context)
+
+def my_relationships(request):
+  context = {}
+  return render_page(request, 'dashboard/my_relationships.html', context)
 
 @login_required
 def membership_requests(request):
@@ -206,3 +346,12 @@ def broadcast_signup(request):
   
   context = {'messages':messages}
   return render_page(request, 'dashboard/broadcast_signup.html',context)
+
+@login_required
+def manage_relationships(request):
+  member = request.member
+  family = request.family
+  
+  relationships = Relationship.objects.filter(family = family)
+  context = {'relationships': relationships}
+  return render_page(request, 'dashboard/manage_relationships.html', context)

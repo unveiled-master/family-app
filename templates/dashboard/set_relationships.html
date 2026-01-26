@@ -23,8 +23,17 @@
     <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style.css" id="main-style-link" />
     <link rel="stylesheet" href="{% get_static_prefix %}assets/css/style-preset.css" />
     <link rel="stylesheet" href="{% static 'assets/css/dataTables.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
   </head>
   <body>
+
+    <div class="message-container">
+      <div class='message'>
+        <p class="message-content"></p>
+        <div class="message-loader"></div>
+      </div>
+    </div>
+
     {% include 'components/nav.html' %}
 
     <div class="pc-container">
@@ -131,14 +140,14 @@
             {% csrf_token %}
             <div class="field">
               <label for="name">Relationship</label>
-              <select id="relationship" name="name">
+              <select id="relationship">
                 <option value="">Select relationship</option>
-                <option value="Grandparent">GrandParent</option>
+                <option value="GrandParent">GrandParent</option>
                 <option value="Spouse">Spouse</option>
                 <option value="Parent">Parent</option>
                 <option value="Uncle">Uncle</option>
                 <option value="Aunt">Aunt</option>
-                <option value="Stepparent">Stepparent</option>
+                <option value="Step-Parent">Stepparent</option>
                 <option value="Sibling">Sibling</option>
                 <option value="Cousin">Cousin</option>
                 <option value="Child">Child</option>
@@ -147,18 +156,52 @@
             </div>
 
             <div class="field autocomplete">
+              <style>.autocomplete {
+                position: relative;
+              }
+
+              #person-list {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                max-height: 180px;
+                overflow-y: auto;
+                background: #fff;
+                border: 1px solid #ccc;
+                border-top: none;
+                z-index: 99;
+                display: none;
+                border-radius: 0 0 8px 8px;
+              }
+
+              #person-list .member_option {
+                padding: 10px;
+                cursor: pointer;
+              }
+
+              #person-list .member_option:hover {
+                background: #4caf50;
+                color: #fff;
+              }
+              </style>
               <label for="person">Person</label>
-              <input id="person" type="text" name="person" placeholder="Start typing name..." autocomplete="off">
-              <div id="person-list" class="autocomplete-items"></div>
+              <input id="person" type="text" placeholder="Start typing name..." autocomplete="off" list = 'person-list'>
+
+              <datalist id = 'person-list'>
+              {% for member in members %}
+              <option class='member_option' value="{{member.member_id}}">{{ member.name }}</option>
+              {% empty%}
+              <option>No Members</option>
+              {% endfor %}
+              </datalist>
             </div>
 
             <div class="content">
 
             </div>
-
-            <div class='add_relationship' style ='width: 100%; justify-content: flex-end; align-items: center; display: flex; padding: 0.5rem;'>
-              <svg style ='border: 0.15px solid rgba(57, 57, 57, 0.16); box-shadow: 0px 0px 1.5px #f0fcfca4; background: #f0ffe26e; border-radius: 50%; padding: 0.25rem; cursor:pointer; transition: all 0.3s linear;' xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#020202ff"><path d="M440-120v-320H120v-80h320v-320h80v320h320v80H520v320h-80Z"/></svg>
-            </div>
+            
+            <a id='add-rel'>Add</a>
 
             <button type="submit" class="submit-btn hidden">Save Relationship</button>
           </form>
@@ -228,139 +271,73 @@
           }
 
         </style>
-
-        <script>
-          let form = document.getElementById('set_relationships_form')
-          let content = form.querySelector('.content')
-          let add_relationship = document.querySelector('.add_relationship')
-          let sub_btn = document.querySelector('.submit-btn')
-          let index = 0
-          add_relationship.addEventListener('click', e => {
-            index++
-            let formdata = new FormData(form)
-          
-            let div = document.createElement('div')
-
-            let name = form.querySelector('[name="name"]')
-            let person = form.querySelector('[name="person"]')
-
-            if(!name.value || !person.value) return
-
-            let nameInput = document.createElement('input')
-            
-            nameInput.type = 'text'
-            nameInput.value = name.value
-            nameInput.name = name.name
-            nameInput.readOnly = true
-
-            nameInput.classList.add('readonly-input')
-
-            div.classList.add('selected-inputs')
-
-            div.appendChild(nameInput)
-
-            let personInput = document.createElement('input')
-            
-            personInput.type = 'text'
-            personInput.value = person.value
-            personInput.name = person.name
-            personInput.readOnly = true
-
-            personInput.classList.add('readonly-input')
-
-            div.classList.add('selected-inputs')
-
-            div.appendChild(personInput)
-
-            sub_btn.classList.remove('hidden')
-          
-            let del = document.createElementNS("http://www.w3.org/2000/svg", "svg")
-            del.classList.add('delete', 'clickable')
-            del.setAttribute('viewBox', '0 -960 960 960')
-            del.setAttribute('height', '24')
-            del.setAttribute('width', '24')
-
-            // create path element
-            let path = document.createElementNS("http://www.w3.org/2000/svg", "path")
-            path.setAttribute('d', "M280-120q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Z")
-
-            del.appendChild(path)
-
-            del.addEventListener('click', () => {
-              div.remove()
-              index--
-              if(index <= 0) {sub_btn.classList.add('hidden')}
-
-            })
-            div.appendChild(del)
-            
-            content.appendChild(div)
-
-            form.querySelector('[name="name"]').value = ''
-            form.querySelector('[name="person"]').value = ''
-
-            
-          })
-
-          const users = [
-            {% for member in members %}
-              "{{ member.name }}_{{member.member_id}}",
-            {% endfor %}
-          ];
-
-          const input = document.getElementById("person");
-          const list = document.getElementById("person-list");
-
-          input.addEventListener("input", function() {
-            const val = this.value.toLowerCase();
-            list.innerHTML = "";
-            if (!val) return false;
-            users.forEach(user => {
-              if (user.toLowerCase().includes(val)) {
-                const item = document.createElement("div");
-                item.innerText = user;
-                item.addEventListener("click", function() {
-                  input.value = user;
-                  list.innerHTML = "";
-                });
-                list.appendChild(item);
-              }
-            });
-          });
-
-          document.addEventListener("click", function(e){
-            if(e.target !== input){
-              list.innerHTML = "";
-            }
-          });
-        </script>
-
-
       </div>
     </div>
+    
+    <script src="{% static 'js/main.js' %}"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', e => {
+        let form = document.getElementById('set_relationships_form')
+        let add_rel = document.getElementById('add-rel')
+        let content = form.querySelector('.content')
+        let sub_btn = document.querySelector('.submit-btn')
+        let index = 0
 
-    <script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+        add_rel.onclick = () => {
+          let options = Array.from(document.querySelectorAll('.member_option'))
+          let relationship =  form.querySelector('#relationship')
+          let person = form.querySelector('#person')
+
+          if(!relationship.value || !person.value) {
+            console.log('Set values')
+            display_message({success:false, message: 'Select fields'})
+            return
+          }
+
+          let inputsDiv = document.createElement('div')
+
+          let relationshipInput = document.createElement('input')
+          relationshipInput.value = relationship.value
+          relationshipInput.name = 'name'
+          relationshipInput.readonly
+
+          let personInput = document.createElement('input')
+          personInput.value = person.value
+          personInput.name = 'person'
+          personInput.readonly
+
+          inputsDiv.appendChild(relationshipInput)
+          inputsDiv.appendChild(personInput)
+          content.appendChild(inputsDiv)
+
+          console.log(person.value)
+          console.log(options)
+
+          let selected = options.find(option => option.value.includes(person.value) )
+          selected.remove()
+
+          relationship.value = ''
+          person.value = ''
+
+          sub_btn.classList.remove('hidden')
+          display_message({success:true, message: 'Added'})
+        }
+      })
+    </script>
+
     <script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
     <script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
-    <script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
-    <script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
     <script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
     <script src="{% get_static_prefix %}assets/js/script.js"></script>
     <script src="{% get_static_prefix %}assets/js/theme.js"></script>
-    <script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
     <script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
 
-      
     <script>
       layout_change('light');
     </script>
       
     <script>
       layout_sidebar_change('light');
-    </script>
-      
-    <script>
-      change_box_container('false');
     </script>
     
     <script>
@@ -377,5 +354,7 @@
     
     <script src="{% static 'assets/js/jQuery.js' %}"></script>
     <script src="{% static 'assets/js/dataTables.js' %}"></script>
+    <script>display_message({success:{{res.success|yesno:"true,false"}}, message:"{{res.message|escapejs}}"})</script>
+
   </body>
 </html>

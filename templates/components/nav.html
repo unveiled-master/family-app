@@ -79,6 +79,29 @@
         </li>
           
         {% endif %}
+
+        {% if perms.can_use_admin_system %}
+
+        <li class="pc-item pc-hasmenu">
+          <a href="#!" class="pc-link">
+            <span class="pc-micon">
+              <i class="ph-duotone ph-textbox"></i>
+            </span>
+            <span class="pc-mtext" data-i18n="Relationships">Relationships</span><span class="pc-arrow"><i data-feather="chevron-right"></i></span
+          ></a>
+          <ul class="pc-submenu">
+
+            <li class="pc-item"><a class="pc-link" href="{% url 'my_relationships' %}" data-i18n="My Relationships">My Relationships</a></li>
+
+            <li class="pc-item"><a class="pc-link" href="{% url 'set_relationships' %}" data-i18n="Create Relationships">Create Relationships</a></li>
+            
+            {% if perms.can_manage_relationships %}
+            <li class="pc-item"><a class="pc-link" href="{% url 'manage_relationships' %}" data-i18n="Manage Relationships">Manage Relationships</a></li>
+            {% endif %}
+          </ul>
+        </li>
+          
+        {% endif %}
         
         <li class="pc-item pc-hasmenu">
           <a href="#!" class="pc-link">
@@ -756,15 +779,12 @@
       <div class="pc-content"></div>
     </div>
 
-    <script data-cfasync="false" src="../../../cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
+    <script src="{% get_static_prefix %}assets/js/plugins/popper.min.js"></script>
     <script src="{% get_static_prefix %}assets/js/plugins/simplebar.min.js"></script>
     <script src="{% get_static_prefix %}assets/js/plugins/bootstrap.min.js"></script>
-    <script src="{% get_static_prefix %}assets/js/plugins/i18next.min.js"></script>
-    <script src="{% get_static_prefix %}assets/js/plugins/i18nextHttpBackend.min.js"></script>
     <script src="{% get_static_prefix %}assets/js/icon/custom-font.js"></script>
     <script src="{% get_static_prefix %}assets/js/script.js"></script>
     <script src="{% get_static_prefix %}assets/js/theme.js"></script>
-    <script src="{% get_static_prefix %}assets/js/multi-lang.js"></script>
     <script src="{% get_static_prefix %}assets/js/plugins/feather.min.js"></script>
 
       
@@ -775,11 +795,7 @@
     <script>
       layout_sidebar_change('light');
     </script>
-      
-    <script>
-      change_box_container('false');
-    </script>
-    
+
     <script>
       layout_caption_change('true');
     </script>

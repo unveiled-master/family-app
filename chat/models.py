@@ -56,7 +56,8 @@ class Mes(models.Model):
   
   def save(self, *args, **kwargs):
     if self.chat.is_group:
-      self.sender_name = self.sender.name if len(self.sender.name) > 0 else 'No name'
+      if self.type == 'normal':
+        self.sender_name = self.sender.name if len(self.sender.name) > 0 else 'No name'
     super().save(*args, **kwargs)
 
 class File(models.Model):

@@ -30,10 +30,6 @@ DEBUG = False
 
 ALLOWED_HOSTS = ['*']
 
-print("DATABASE_URL: ", os.environ.get('DATABASE_URL'))
-print("HELLO")
-
-
 # Application definition
 
 INSTALLED_APPS = [
@@ -138,12 +134,17 @@ import dj_database_url
 #     "default": dj_database_url.config(default=os.environ.get("DATABASE_URL"))
 # }
 DATABASES = {
-    "default": dj_database_url.config(
-        default="sqlite:///db.sqlite3",
-        conn_max_age=600,
-        ssl_require=not DEBUG
-    )
+    "default": dj_database_url.config(default=None, conn_max_age=600)
 }
+
+if not DATABASES["default"]:
+    # fallback to sqlite for local dev
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
 
 load_dotenv(BASE_DIR/'.env')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')

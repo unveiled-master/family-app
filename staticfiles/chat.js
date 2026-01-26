@@ -83,12 +83,11 @@ const post_message = () => {
       form.reset()
       preview.innerHTML = ''
       scrollToBottom()
-      console.log(data)
   
       let r = document.querySelector('.reply-preview')
       if(r) document.querySelector('.reply-preview').remove()
-      if(location.href.includes('/chat/')) return
-      window.parent.moveChatToTop(chat_link)
+      
+      try{window.parent.moveChatToTop(chat_link)}catch(e){console.error(e)}
     }
   })
 }

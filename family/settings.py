@@ -145,9 +145,9 @@ DATABASES = {
     )
 }
 
-# load_dotenv(BASE_DIR/'.env')
-# DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
-# BREVO_API_KEY = os.getenv("BREVO_API_KEY")
+load_dotenv(BASE_DIR/'.env')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
+BREVO_API_KEY = os.getenv("BREVO_API_KEY")
 
 
 

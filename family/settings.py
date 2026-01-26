@@ -78,32 +78,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'family.wsgi.application'
 
-
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.postgresql',
-#         'NAME': os.environ.get('PGDATABASE'),
-#         'USER': os.environ.get('PGUSER'),
-#         'PASSWORD': os.environ.get('PGPASSWORD'),
-#         'HOST': os.environ.get('PGHOST'),
-#         'PORT': os.environ.get('PGPORT'),
-#     }
-# }
-
-
-# Password validation
-# https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -152,8 +126,8 @@ USE_I18N = True
 # EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER')
 # EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD')
 # EMAIL_TIMEOUT = 10
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
-BREVO_API_KEY = os.getenv("BREVO_API_KEY")
+
+
 
 import dj_database_url
 
@@ -167,6 +141,10 @@ DATABASES = {
         ssl_require=not DEBUG
     )
 }
+
+# load_dotenv(BASE_DIR/'.env')
+# DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL')
+# BREVO_API_KEY = os.getenv("BREVO_API_KEY")
 
 
 

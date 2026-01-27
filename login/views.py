@@ -16,8 +16,7 @@ def login(request):
     
     if not member or not member.is_active or not check_password(password, member.password):
       print('Pass word not correct')
-      alert = {'message': 'Password or Member Id is not correct, input correct credentials'}
-      return render(request, 'login.html', {'alert':alert})
+      return render(request, 'login.html', {"res": {'success': False, 'message': 'Password or Member Id is not correct, input correct credentials'}})
     
     
     log_user_in(request, member)

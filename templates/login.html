@@ -8,6 +8,16 @@
   <title>Login</title>
 
   <script src = '{% static "js/toggle_modes.js" %}'></script>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+  
+
+  <div class="message-container">
+    <div class='message'>
+      <p class="message-content"></p>
+      <div class="message-loader"></div>
+    </div>
+  </div>
 
   <style>
     :root{
@@ -271,6 +281,11 @@
         btn.classList.add('ripple')
       })
     })
+  </script>
+
+  <script src='{% static "js/main.js" %}'></script>
+  <script>
+    display_message({success:{{res.success|yesno:"true,false"}}, message:"{{res.message|escapejs}}"})
   </script>
 </body>
 </html>

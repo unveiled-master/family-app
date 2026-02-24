@@ -8,4 +8,5 @@ urlpatterns = [
   path('delete-message', views.delete_message),
   path('create-chat', views.create_chat),
   path('get-chat-media/<str:link>', views.get_chat_media),
+  path('new-chat', views.create_new_chat)
 ]

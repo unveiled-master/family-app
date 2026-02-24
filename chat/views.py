@@ -8,10 +8,13 @@ from login.utils import render_page
 @login_required
 def chatroom(request):
   member = request.member
+  family = request.family
+
   chats = member.chats.all().order_by('-order')
+  members = family.members.all().order_by('name')
   for chat in chats:
     chat.other_user = chat.get_other_user(member.id)
-  context = {'chats':chats}
+  context = {'chats':chats, 'members':members}
   return render_page(request, 'chatroom.html', context)
 
 @login_required

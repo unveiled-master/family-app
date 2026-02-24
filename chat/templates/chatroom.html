@@ -127,6 +127,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
+      height: 100%;
+      padding: 0rem 1rem;
     }
 
     .name {
@@ -181,7 +183,7 @@
     }
   </style>
   <body data-layout='left' data-theme='family'>
-    <aside class="sidebar">
+    <aside class="sidebar" style='position: relative;'>
       <div class='head'>
         <div>
           <h2>Chats</h2>
@@ -202,7 +204,9 @@
           <li class= 'family-member clickable' data-link = '{{chat.link}}' >
             <div class="description clickable">
               <div>
-                <div class="name">
+                
+                <div class="name" style='display: flex; flex-flow: row nowrap; gap: 1rem; align-items: center;'>
+                <img src="{{chat.other_user.picture.url}}" style='height: 30px; width: 30px; border-radius: 50%;' alt="">
                 {% if chat.is_group %}
                   {{chat.name}}
                 {% else %}
@@ -219,6 +223,625 @@
           {% endfor %} 
         </ul>
       </nav>
+      <!-- Floating Action Container -->
+<div class="fab-container">
+    
+    <!-- Main Button -->
+    <button class="fab-main" onclick="toggleFab()">
+        +
+    </button>
+
+    <!-- Popup Actions -->
+    <div class="fab-options" id="fabOptions">
+        
+        <div class="fab-item">
+            <button class="fab-btn" onclick="create_group()">
+                👥
+            </button>
+            <span class="fab-tooltip">Create Group</span>
+        </div>
+
+        <div class="fab-item">
+            <button class="fab-btn" onclick="openChatModal()">
+                💬
+            </button>
+            <span class="fab-tooltip">New Chat</span>
+        </div>
+
+        <div class="fab-item">
+            <button class="fab-btn">
+                📸
+            </button>
+            <span class="fab-tooltip">Create Status</span>
+        </div>
+
+    </div>
+</div>
+
+<style>
+/* Container */
+.fab-container {
+    position: absolute;
+    bottom: 3%;
+    right: 2%;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+}
+
+/* Main Button */
+.fab-main {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: none;
+    background: #4f46e5;
+    color: white;
+    font-size: 30px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+}
+
+.fab-main:hover {
+    transform: rotate(45deg);
+}
+
+.fab-main:hover ~ .fab-options{
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* Options Container */
+.fab-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 15px;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+/* Active state */
+.fab-options.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+/* Individual Item */
+.fab-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+/* Action Buttons */
+.fab-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    background: #111827;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.fab-btn:hover {
+    transform: scale(1.1);
+    background: #1f2937;
+}
+
+/* Tooltip */
+.fab-tooltip {
+    position: absolute;
+    right: 60px;
+    background: #111827;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    opacity: 0;
+    white-space: nowrap;
+    transform: translateX(10px);
+    transition: all 0.2s ease;
+}
+
+/* Show tooltip on hover */
+.fab-item:hover .fab-tooltip {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s ease;
+    z-index: 999;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-content {
+    background: #111827;
+    color: white;
+    width: 50%;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 25px;
+    transform: translateY(20px);
+    transition: 0.3s ease;
+}
+
+.modal-overlay.active .modal-content {
+    transform: translateY(0);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    margin-top: 5px;
+}
+
+.member-list {
+    background: #1f2937;
+    border-radius: 8px;
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+
+.member-item {
+    padding: 10px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.member-item:hover {
+    background: #374151;
+}
+
+.selected-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.tag {
+    background: #4f46e5;
+    padding: 6px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+}
+
+.tag span {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #4f46e5;
+    color: white;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.submit-btn:hover {
+    background: #4338ca;
+}
+
+@media (max-width: 768px) {
+    .modal-content {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        max-height: 100vh;
+    }
+}
+</style>
+
+<!-- CREATE GROUP MODAL -->
+<div class="modal-overlay" id="createGroupModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Create Group</h2>
+            <button type="button" class="close-btn" onclick="closeModal()">✕</button>
+        </div>
+
+        <form method="POST" action="" id='newGroupChat'>
+
+          {% csrf_token %}
+            
+            <!-- Group Name -->
+            <div class="form-group">
+                <label>Group Name</label>
+                <input type="text" name="group_name" placeholder="Enter group name" required>
+            </div>
+
+            <!-- Selected Members (Tags Display) -->
+            <div class="selected-members" id="selectedMembers"></div>
+
+            <!-- Search Input -->
+            <div class="form-group">
+                <label>Add Members</label>
+                <input type="text" id="memberSearch" placeholder="Search members...">
+            </div>
+
+            <!-- User List -->
+            <div class="member-list" id="memberList">
+              {% for member in members %}
+                <div class="member-item" data-id="{{member.member_id}}" data-name="{{member.name}}" style='display: flex; flex-flow: row nowrap; gap: 1rem; align-items: center;'>
+                  <img src="{{member.picture.url}}" alt="" class="member_picture" style='border-radius: 50%;' height='50' width='50'>
+                  <span class="member_name">
+                    {{member.name}}
+                  </span>
+                </div>
+              {% endfor %}
+            </div>
+
+            <!-- Hidden Inputs Container -->
+            <div id="hiddenInputs"></div>
+
+            <button type="submit" class="submit-btn">Create Group</button>
+        </form>
+
+    </div>
+</div>
+
+<!-- START CHAT MODAL -->
+<div class="modal-overlay" id="startChatModal">
+    <div class="modal-content">
+
+        <div class="modal-header">
+            <h2>Start New Chat</h2>
+            <button type="button" class="close-btn" onclick="closeChatModal()">✕</button>
+        </div>
+
+        <form method="POST" action="" id='newChatForm'>
+          {% csrf_token %}
+            
+            <!-- Search -->
+            <div class="form-group">
+                <input type="text" id="chatSearch" placeholder="Search users...">
+            </div>
+
+            <!-- User List -->
+            <div class="chat-user-list" id="chatUserList">
+                <!-- Example Users -->
+                
+                {% for member in members %}
+                  <div class="chat-user-item chat-reciever" data-member-id="{{member.member_id}}" data-name="{{member.name}}">{{member.name}}</div>
+                {% endfor %}
+                  
+                
+            </div>
+
+            <!-- Hidden Input -->
+            <input type="hidden" name="recipient" id="selectedRecipient">
+
+            <button type="submit" class="submit-btn hidden">Start Chat</button>
+        </form>
+
+    </div>
+</div>
+<style>
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.3s ease;
+    z-index: 999;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-content {
+    background: #111827;
+    color: white;
+    width: 50%;
+    max-height: 85vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    padding: 25px;
+    transform: translateY(20px);
+    transition: 0.3s ease;
+}
+
+.modal-overlay.active .modal-content {
+    transform: translateY(0);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+}
+
+.chat-user-list {
+    background: #1f2937;
+    border-radius: 8px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.chat-user-item {
+    padding: 12px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.chat-user-item:hover {
+    background: #374151;
+}
+
+/* Selected State */
+.chat-user-item.selected {
+    background: #4f46e5;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #4f46e5;
+    color: white;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.submit-btn:hover {
+    background: #4338ca;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        max-height: 100vh;
+    }
+}
+
+.hidden{display: none;}
+.memberPreview{
+  position: relative;
+  width: 80px;
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+}
+.memberPreview img{
+  object-fit: cover;
+  width: 50px;
+  height: 50px;
+  align-self: center;
+  border-radius: 50%;
+}
+.memberPreview .memberNamePreview{
+  background: #220940;
+  display: flex;
+  justify-content: center;
+  font-size: 60%;
+  color: whitesmoke;
+  position: relative;
+  padding: 0.25rem 0.5rem;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.memberPreview span.closePreview{
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: 1px solid black;
+  border-radius: 50%;
+  background: red;
+  padding: 0.5rem;
+  cursor: pointer;
+}
+.preview{
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  background: #5c5c5c;
+}
+
+#selectedMembers{
+  display: flex;
+  overflow-x: auto;
+  flex-flow: row nowrap;
+  scroll-snap-type: x mandatory;
+}
+
+#selectedMembers .memberPreview{
+  scroll-snap-align: start;
+}
+</style>
+<div class="hidden">
+  <div class="memberPreview">
+    <img src="" alt="" class='memberPicturePreview'>
+    <span class='memberNamePreview'></span>
+    <span class="closePreview"> </span>
+  </div>
+</div>
+<script>
+  const chatSearch = document.getElementById("chatSearch");
+  const chatUserList = document.getElementById("chatUserList");
+  const selectedRecipientInput = document.getElementById("selectedRecipient");
+
+  let selectedUser = null;
+
+  /* Open & Close */
+  function openChatModal() {
+    document.getElementById("startChatModal").classList.add("active");
+  }
+
+  function closeChatModal() {
+    document.getElementById("startChatModal").classList.remove("active");
+  }
+
+  /* Search Filter */
+  chatSearch.addEventListener("input", function() {
+    const value = this.value.toLowerCase();
+    const users = document.querySelectorAll(".chat-user-item");
+
+    users.forEach(user => {
+      const name = user.dataset.name.toLowerCase();
+      user.style.display = name.includes(value) ? "block" : "none";
+    });
+  });
+
+  /* Close on outside click */
+  document.getElementById("startChatModal")
+  .addEventListener("click", function(e) {
+    if (e.target === this) closeChatModal();
+  });
+</script>
+
+
+
+<script>
+function toggleFab() {
+    document.getElementById("fabOptions").classList.toggle("active");
+}
+
+function closeModal() {
+    document.getElementById("createGroupModal").classList.remove("active");
+}
+
+const create_group = () => {
+  let create_group_modal = document.getElementById('createGroupModal')
+  let newGroupForm = document.getElementById('newGroupChat')
+  create_group_modal.classList.add('active')
+  const searchInput = document.getElementById("memberSearch");
+  const memberList = document.getElementById("memberList");
+  const memberListChildren = Array.from(memberList.children)
+  const selectedMembers = document.getElementById("selectedMembers");
+  const hiddenInputs = document.getElementById("hiddenInputs");
+  const selectedIds = []
+  const memberPreview = document.querySelector('.memberPreview')
+
+  memberListChildren.forEach(child => {
+    child.onclick = () => {
+      let memberId = child.dataset.id
+      let memberName = child.dataset.name
+      let memberPreviewClone = memberPreview.cloneNode(true)
+
+      memberPreviewClone.querySelector('.memberNamePreview').textContent = memberName
+      memberPreviewClone.querySelector('.memberPicturePreview').src = child.querySelector('.member_picture').src
+
+
+      if (selectedIds.find( e => e === memberId)) return
+
+      let input = document.createElement('input')
+
+      input.readonly
+      input.value = memberId
+      input.name = 'group_member'
+      input.type = 'hidden'
+
+      newGroupForm.appendChild(input)
+
+      selectedIds.push(memberId)
+      selectedMembers.prepend(memberPreviewClone)
+    }
+  })
+
+  /* Close when clicking outside */
+  document.getElementById("createGroupModal")
+  .addEventListener("click", function(e) {
+    if (e.target === this) closeModal();
+  })
+
+  newGroupForm.addEventListener('submit', async e => {
+    e.preventDefault()
+    let url = '/chat-api/new-chat'
+    let formdata = new FormData(newGroupForm)
+
+    let res = await fetch(url, {method: "POST", body: formdata})
+    let data = await res.json()
+    console.log(data)
+  })
+}
+</script>
+
+
     </aside>
     <iframe id = 'iframe' src="" frameborder="0"></iframe>
     <style>
@@ -274,6 +897,20 @@
         family_members_list.innerHTML = ''
         results.forEach(result => family_members_list.prepend(result))
       })
+      const set_location = (chat_link) => {
+        let width = window.innerWidth
+        console.log(width)
+
+        if(width <= 500){
+          location.href = chat_link
+          return
+        }
+
+        if(iframe.src.includes(chat_link)){
+          return
+        }
+          iframe.src = chat_link
+      }
 
       let iframe = document.getElementById('iframe')
       fms.forEach(fm => {
@@ -281,18 +918,42 @@
         let chat_link = `/chat/${link}`
 
         fm.onclick = () => {
-          let width = window.innerWidth
-          console.log(width)
+          set_location(chat_link)
+        }
+      })
+    </script>
 
-          if(width <= 500){
-            location.href = chat_link
-            return
-          }
-
-          if(iframe.src.includes(chat_link)){
-            return
-          }
-            iframe.src = chat_link
+    
+    <script id="form-submits">
+      let newChatForm = document.getElementById('newChatForm')
+      let recievers = document.querySelectorAll('.chat-reciever')
+      let reciever = ''
+      recievers.forEach( r => {
+        r.onclick = () => {
+          reciever = r.getAttribute('data-member-id')
+          newChatForm.querySelector('.submit-btn').click()
+        }
+      })
+      newChatForm.addEventListener('submit', async e => {
+        e.preventDefault()
+        let url = '/chat-api/new-chat'
+        let formdata = new FormData(newChatForm)
+        formdata.append('member_id', reciever)
+        let res = await fetch(url, {method:"POST", body:formdata})
+        let data = await res.json()
+        console.log(data)
+        set_location(data.link)
+        if (data.created){
+          let clone = document.querySelector('.family-member').cloneNode(true)
+          let link = data.link
+          console.log(link)
+          clone.querySelector('.name').textContent = data.other_member.name
+          let link_array = link.split('/')
+          clone.dataset.link = link_array[link_array.length-1]
+          clone.onclick = () => { set_location(clone.dataset.link)}
+          family_members_list.prepend(clone)
+          clone.classList.add('clone')
+          setTimeout(() => {clone.classList.remove('clone')}, 10)
         }
       })
     </script>

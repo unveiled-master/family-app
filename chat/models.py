@@ -26,7 +26,7 @@ class Chat(models.Model):
     super().save(*args, **kwargs)
   
   def get_link(self):
-    return f'chat/{self.link}'
+    return f'/chat/{self.link}'
   
   def get_other_user(self, user_id):
     o = self.users.exclude(id = user_id).first()

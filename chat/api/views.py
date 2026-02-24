@@ -11,6 +11,7 @@ from decimal import Decimal, ROUND_HALF_UP
 import os
 from django.db.models import Count
 from django.db import transaction
+from django.urls import reverse
 from rest_framework import status
 
 def get_ext_name (file_path):
@@ -169,7 +170,25 @@ def delete_message(request):
     mes.delete()
     
   return Response({'type':'alert', 'message': 'Successfully Deleted', 'success':True})
-from chat.utils import max, min
+
+def create_chat_logic( member, other_member):
+  key = f'{max(member.id, other_member.id)}_{min(member.id, other_member.id)}'
+  chat = Chat.objects.filter(chat_key=key).first()
+  
+  if chat:
+    return chat, False
+  
+  
+  with transaction.atomic():
+    chat = Chat.objects.create()
+    chat.chat_key = key
+    
+    chat.save(update_fields = ['chat_key'])
+    
+    chat.users.add(member, other_member)
+    message = Mes.objects.create(chat = chat, message = 'You have been Connected', type = 'system')
+  return chat, True
+  
 @api_view(['POST'])
 def create_chat(request):
   r = request.data
@@ -188,21 +207,7 @@ def create_chat(request):
   if not other_member.status == 'verified' or not other_member.is_active:
     return Response({'success':False, 'message':'You cannot send a message to this member'})
   
-  key = f'{max(member.id, other_member.id)}_{min(member.id, other_member.id)}'
-  
-  with transaction.atomic():
-    chat = Chat.objects.filter(chat_key=key).first()
-    
-    if chat:
-      return Response({'success':True, 'link':chat.get_link(), 'message':'Already Talking'})
-    
-    chat = Chat.objects.create()
-    chat.chat_key = key
-    
-    chat.save(update_fields = ['chat_key'])
-    
-    chat.users.add(member, other_member)
-    message = Mes.objects.create(chat = chat, message = 'You have been Connected', type = 'system')
+  chat = create_chat_logic(member, other_member)
   return Response({'success': True, 'link':chat.get_link(), 'message':'Started Chat with user'})
 
 @api_view(['GET'])
@@ -219,3 +224,35 @@ def get_chat_media(request, link):
   serializer = FileSerializer(files, many = True)
   
   return Response({'success':True, 'message': 'Files found', 'files':serializer.data}, status=status.HTTP_200_OK)
+
+@api_view(['POST'])
+def create_new_chat(request):
+  r = request.data
+  member = request.member
+  family = request.family
+  members = family.members.all()
+  other_member = members.filter(member_id = r.get('member_id')).first()
+  group_name = r.get('group_name')
+  if group_name:
+    if not group_name.strip():
+      return Response({"success": False, "messsage": "Groups cannot have empty names"})
+    
+    group_members = r.getlist('group_member')
+    
+    with transaction.atomic():
+      group = Chat.objects.create(is_group = True, admin = member, name = group_name.strip())
+      first_message = Mes.objects.create(chat= group, message=f'Group created by {member.name}', type='system')
+      members = Member.objects.filter(member_id__in = group_members)
+      group.users.add(*members)
+      
+    return Response({'success': True, 'message': 'Group created successfully'})
+  
+  if not other_member:
+    return Response({'success':False, 'message':'Other Member not found'})
+  
+  chat, created = create_chat_logic(member, other_member)
+  if not created:
+    return Response({'success':True, 'link':chat.get_link(), 'message': 'Already talking', 'created': False})
+  else:
+    return Response({'success':True, 'link':chat.get_link(), 'created':True, 'other_member':{'name':other_member.name}})
+  

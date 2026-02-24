@@ -144,14 +144,15 @@ class Member(models.Model):
   
   status = models.CharField(max_length=50, null=True)
   approved_by = models.ForeignKey('self', on_delete=models.PROTECT, null=True)
+  
   def login(self, request):
     if not self.member_id or not self.is_active:
       raise ValueError('Member can only log in if they are active')
     request.session['member_id'] = self.member_id
     request.session.cycle_key()
 
-  def set_member_password(self, raw_password):
-    if not raw_password:
+  def set_member_password(self, password):
+    if not password:
       self.password = None
       raise ValueError('set_member_pasword needs one parameter, none were given')
 
@@ -160,9 +161,8 @@ class Member(models.Model):
 
     # Use cross-platform hasher
     hasher = CrossPlatformPBKDF2Hasher()
-    self.password = hasher.encode(raw_password, salt)
-    self.raw_password = raw_password
-    self.save(update_fields = ['raw_password', 'password'])
+    self.password = hasher.encode(password, salt)
+    self.raw_password = password
     
   def check_member_password(self, raw_password):
     if not self.password or not raw_password:
@@ -244,9 +244,13 @@ class Member(models.Model):
   
 
   def save(self, *args, **kwargs):
+    if self.raw_password:
+      self.set_member_password(self.password)
     if self.permissions:
       if self.permissions.is_admin:
         self.position = 'Admin'
+    else:
+      self.permissions = Permissions.objects.create()
     if self.first_name and self.last_name:
       self.name = f"{self.last_name} {self.first_name}".strip()
 

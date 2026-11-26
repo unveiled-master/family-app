@@ -11,7 +11,7 @@ def chatroom(request):
   family = request.family
 
   chats = member.chats.all().order_by('-order')
-  members = family.members.filter(status = 'verified').order_by('name')
+  members = family.members.filter(is_accepted = True).order_by('name')
   for chat in chats:
     chat.other_user = chat.get_other_user(member.id)
   context = {'chats':chats, 'members':members}
@@ -38,7 +38,7 @@ def family_members(request):
   member = request.member
   family = request.family
   
-  members = family.members.filter(status = 'verified').exclude(member_id = member.member_id)
+  members = family.members.filter(is_accepted = True).exclude(member_id = member.member_id)
   context = {'members':members}
   return render_page(request, 'chatlist.html', context)
 
